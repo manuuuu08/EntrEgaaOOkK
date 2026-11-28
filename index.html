@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>EntregaOk v18 — Gestión de Retiros, Entregas y Caja</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="dark">
+  <!-- PANTALLA DE LOGIN (solo visible si NO hay sesión activa guardada) -->
+  <div id="pantallaLogin" class="login-screen hidden">
+    <div class="login-card">
+      <div class="brand-logo-lg">⇄</div>
+      <h1>EntregaOk <span class="badge-v">v18</span></h1>
+      <p class="muted">Gestión de envíos punto a punto, retiros, entregas y caja</p>
+
+      <form id="formLogin" class="stack-md">
+        <div class="field">
+          <label for="loginNombre">Tu Nombre</label>
+          <input type="text" id="loginNombre" placeholder="Ej: Geor / Manu" required />
+        </div>
+        <div class="field">
+          <label for="loginEmail">Correo Gmail</label>
+          <input type="email" id="loginEmail" placeholder="tuemail@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginRol">Rol</label>
+          <select id="loginRol">
+            <option value="Administradora">Administradora / Admin</option>
+            <option value="Repartidor">Repartidor / Equipo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loginCodigoEquipo">Código de Equipo (opcional para unirse)</label>
+          <input type="text" id="loginCodigoEquipo" placeholder="Ej: EQ-7156" />
+        </div>
+        <button type="submit" class="btn btn-green btn-block">Ingresar a EntregaOk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BLOQUEO RÁPIDO POR PIN -->
+  <div id="pantallaPin" class="login-screen hidden">
+    <div class="login-card">
+      <div class="brand-logo-lg">🔒</div>
+      <h2>Sesión Bloqueada</h2>
+      <p class="muted">Ingresá tu PIN de 4 dígitos para continuar</p>
+      <form id="formDesbloquearPin" class="stack-md">
+        <input type="password" id="inputPinDesbloqueo" maxlength="4" inputmode="numeric" placeholder="••••" class="pin-input" required />
+        <button type="submit" class="btn btn-green btn-block">Desbloquear</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="appPrincipal" class="app-shell hidden">
+    <!-- BARRA SUPERIOR FIJA (Idéntica a EntregaOk) -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-row">
+          <span class="brand-icon">⇄</span>
+          <span class="brand-title">EntregaOk</span>
+          <span class="version-pill">v18</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-circle-btn" id="btnBloquearPinTop" title="Bloquear PIN">🔒</button>
+          <button type="button" class="icon-circle-btn" id="btnTemasTop" title="Colores de fondo">🎨</button>
+          <button type="button" class="pill-btn pill-fb" id="btnAbrirAvisoFb">f Aviso FB</button>
+          <button type="button" class="pill-btn pill-team" id="btnAbrirEquipo">+ Equipo</button>
+        </div>
+      </div>
+
+      <div class="header-status-row">
+        <span class="role-badge" id="badgeRolUsuario">👑 Admin</span>
+        <span class="live-badge" id="badgeEstadoConexion">● En vivo</span>
+        <span class="user-subtext" id="textoUsuarioActivo">Geor • Administradora</span>
+      </div>
+    </header>
+
+    <!-- CONTENIDO DE PESTAÑAS (Se restaura la última pestaña activa al recargar) -->
+    <main class="main-content">
+
+      <!-- =========================================================
+           1. PESTAÑA RETIROS
+           ========================================================= -->
+      <section id="tab-retiros" class="tab-view hidden">
+        <div class="section-header-row">
+          <div>
+            <h2>Retiros</h2>
+            <p class="muted">Coordinación de retiros y datos opcionales de WA / ID Facebook</p>
+          </div>
+          <button type="button" class="btn btn-blue" id="btnNuevoRetiro">+ Retiro</button>
+        </div>
+
+        <div class="filter-bar-card">
+          <input type="date" id="filtroFechaRetiros" />
+          <select id="filtroRepartidorRetiros" class="select-repartidor"></select>
+          <input type="search" id="buscarRetiros" placeholder="Buscar tienda, lugar, @FB..." />
+        </div>
+
+        <div id="listaRetiros" class="cards-stack"></div>
+      </section>
+
+      <!-- =========================================================
+           2. PESTAÑA ENTREGAS
+           ========================================================= -->
+      <section id="tab-entregas" class="tab-view hidden">
+        <div class="section-header-row">
+          <div>
+            <h2>Entregas</h2>
+            <p class="muted">Pedidos punto a punto, cobros y menciones de Facebook</p>
+          </div>
+          <button type="button" class="btn btn-green" id="btnNuevaEntrega">+ Entrega</button>
+        </div>
+
+        <div class="filter-bar-card">
+          <input type="date" id="filtroFechaEntregas" />
+          <select id="filtroRepartidorEntregas" class="select-repartidor"></select>
+          <input type="search" id="buscarEntregas" placeholder="Buscar cliente, destino, @FB..." />
+        </div>
+
+        <div id="listaEntregas" class="cards-stack"></div>
+      </section>
+
+      <!-- =========================================================
+           3. PESTAÑA CAJA Y MOVIMIENTOS
+           ========================================================= -->
+      <section id="tab-caja" class="tab-view hidden">
+        <div class="section-header-row">
+          <div>
+            <h2>Caja y Movimientos</h2>
+            <p class="muted">Movimientos del período seleccionado</p>
+          </div>
+          <button type="button" class="btn btn-red" id="btnAbrirGasto">- Anotar Gasto / Salida</button>
+        </div>
+
+        <div class="segmented-control" id="cajaPeriodoTabs">
+          <button type="button" data-periodo="dia">Día</button>
+          <button type="button" data-periodo="semana">Semana</button>
+          <button type="button" data-periodo="mes" class="active">Mes</button>
+          <button type="button" data-periodo="anio">Año</button>
+          <button type="button" data-periodo="todo">Todo</button>
+        </div>
+
+        <div class="date-navigator">
+          <button type="button" class="nav-arrow" id="btnPeriodoAnt">‹ Ant</button>
+          <strong id="labelPeriodoCaja">Noviembre 2026</strong>
+          <button type="button" class="nav-arrow" id="btnPeriodoSig">Sig ›</button>
+        </div>
+
+        <div class="kpi-grid-3">
+          <div class="kpi-card kpi-green">
+            <span class="kpi-label">Ingresos ↗</span>
+            <strong class="kpi-value" id="kpiIngresos">+$0</strong>
+            <small id="kpiCobrosCount">0 cobros</small>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Gastos ↘</span>
+            <strong class="kpi-value" id="kpiGastos">-$0</strong>
+            <small id="kpiSalidasCount">0 salidas</small>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-label">Balance Neto</span>
+            <strong class="kpi-value" id="kpiBalance">$0</strong>
+            <small>En mano/cta</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-row-between">
+            <span class="eyebrow">POR MEDIO DE PAGO (PERÍODO)</span>
+            <span class="muted small">Neto real</span>
+          </div>
+
+          <div class="payment-bar-block">
+            <div class="card-row-between">
+              <span>💵 Efectivo</span>
+              <strong id="cajaEfectivoNeto">$0</strong>
+            </div>
+            <div class="card-row-between small muted">
+              <span id="cajaEfectivoIn">Ingresos: +$0</span>
+              <span id="cajaEfectivoOut">Gastos: -$0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-amber" id="barEfectivo" style="width: 50%"></div></div>
+          </div>
+
+          <div class="payment-bar-block">
+            <div class="card-row-between">
+              <span>📲 Transferencia / MP</span>
+              <strong id="cajaTransfNeto">$0</strong>
+            </div>
+            <div class="card-row-between small muted">
+              <span id="cajaTransfIn">Ingresos: +$0</span>
+              <span id="cajaTransfOut">Gastos: -$0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-green" id="barTransf" style="width: 50%"></div></div>
+          </div>
+
+          <div class="card-divider"></div>
+          <div class="card-row-between small">
+            <span class="muted">Separación Ingresos:</span>
+            <span>Envíos: <strong class="text-green" id="cajaIngresosEnvios">$0</strong> • Prod: <strong class="text-blue" id="cajaIngresosProd">$0</strong></span>
+          </div>
+        </div>
+
+        <!-- POR COBRAR (DEUDORES PENDIENTES) -->
+        <div class="card debt-banner">
+          <div class="card-row-between">
+            <div>
+              <strong class="text-amber">⏳ Por Cobrar (Deudores pendientes)</strong>
+              <p class="small muted" id="textoDeudoresCount">0 pagos pendientes en total</p>
+            </div>
+            <div class="debt-right">
+              <strong class="text-amber debt-total" id="totalPorCobrar">$0</strong>
+              <button type="button" class="btn btn-amber btn-sm" id="btnVerDeudores">Ver / Reclamar ›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RENDIMIENTO POR REPARTIDOR -->
+        <div class="card">
+          <span class="eyebrow">RENDIMIENTO POR PERSONA / REPARTIDOR (PERÍODO)</span>
+          <div id="listaRendimientoRepartidores" class="stack-sm mt-8"></div>
+        </div>
+
+        <!-- MOVIMIENTOS DETALLADOS -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>📋 MOVIMIENTOS DETALLADOS</strong>
+            <div class="mini-pills" id="filtroTipoMovimiento">
+              <button type="button" data-tipo="todos" class="active">Todos</button>
+              <button type="button" data-tipo="ingreso">+ Ingresos</button>
+              <button type="button" data-tipo="gasto">- Gastos</button>
+            </div>
+          </div>
+          <input type="search" id="buscarMovimientos" class="mt-8" placeholder="Buscar movimiento, cliente, gasto o persona..." />
+          <div id="listaMovimientosDetallados" class="stack-sm mt-10"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           4. PESTAÑA SERVICIOS Y TARIFAS
+           ========================================================= -->
+      <section id="tab-servicios" class="tab-view hidden">
+        <div class="section-header-row">
+          <div>
+            <h2>Servicios y Tarifas</h2>
+            <p class="muted">Precios por zona y recargos configurables</p>
+          </div>
+          <button type="button" class="btn btn-green" id="btnAbrirNuevaTarifa">+ Agregar</button>
+        </div>
+
+        <div class="card surcharge-card">
+          <strong class="text-amber">⚡ Recargo por Cambio de Fecha</strong>
+          <p class="small muted mt-4">Se sugiere opcionalmente cuando editás una entrega para otra fecha y se suma al total.</p>
+          <label class="small mt-8" for="inputRecargoCambioFecha">Monto sugerido de recargo ($)</label>
+          <div class="row-gap-8 mt-4">
+            <input type="number" id="inputRecargoCambioFecha" value="1500" />
+            <button type="button" class="btn btn-amber" id="btnGuardarRecargo">Guardar</button>
+          </div>
+        </div>
+
+        <div id="listaTarifas" class="stack-sm"></div>
+      </section>
+
+      <!-- =========================================================
+           5. PESTAÑA MÁS (CUENTA, EQUIPO, INSTALAR APP, PLANTILLAS, FIREBASE, RESPALDO)
+           ========================================================= -->
+      <section id="tab-mas" class="tab-view hidden">
+        <!-- Tarjeta Cuenta Administradora -->
+        <div class="card">
+          <div class="card-row-between">
+            <div>
+              <span class="role-badge">👑 ADMINISTRADORA</span>
+              <h3 class="mt-6" id="perfilNombre">Geor</h3>
+              <p class="small muted" id="perfilEmail">georm824@gmail.com</p>
+            </div>
+            <div class="stack-xs">
+              <button type="button" class="btn btn-dark btn-sm" id="btnBloquearPinMas">🔒 Bloquear PIN</button>
+              <button type="button" class="btn btn-red-outline btn-sm" id="btnCerrarSesion">Cerrar sesión</button>
+            </div>
+          </div>
+          <div class="card-divider"></div>
+          <div class="card-row-between">
+            <span class="small muted">PIN de bloqueo rápido (4 dígitos):</span>
+            <button type="button" class="link-green" id="btnCambiarPin">Cambiar PIN</button>
+          </div>
+        </div>
+
+        <!-- Roles, Equipo e Invitaciones -->
+        <div class="card">
+          <h3>🛡️ Roles, Equipo e Invitaciones</h3>
+          <p class="small muted">Controlá quién entra al equipo y qué puede ver o hacer</p>
+          <div class="card-row-between mt-10">
+            <span class="small">Código para invitar a tu equipo:</span>
+            <button type="button" class="link-amber" id="btnGenerarCodigoEquipo">↻ Generar nuevo</button>
+          </div>
+          <div class="invite-code-box mt-6">
+            <strong id="codigoEquipoTexto">EQ-7156</strong>
+            <button type="button" class="btn btn-purple btn-sm" id="btnCopiarCodigoEquipo">Copiar</button>
+          </div>
+          <p class="small muted mt-6">Pasale este código a tu ayudante o repartidor para que cree su cuenta con su propio Gmail y entre directo a este equipo.</p>
+          <div class="mt-10">
+            <span class="eyebrow">MIEMBROS CONECTADOS Y SUS ROLES</span>
+            <div id="listaMiembrosEquipo" class="stack-xs mt-6"></div>
+          </div>
+        </div>
+
+        <!-- Historial de Actividad del Equipo -->
+        <div class="card">
+          <div class="card-row-between">
+            <h3>🕵️ Historial de Actividad del Equipo</h3>
+            <span class="small muted">Últimos 15 cambios</span>
+          </div>
+          <div id="listaHistorialActividad" class="stack-xs mt-8"></div>
+        </div>
+
+        <h3 class="section-subhead">Personalización y Herramientas</h3>
+
+        <!-- Instalar App en el Celular (PWA directa) -->
+        <div class="card install-card">
+          <div class="card-row-between">
+            <strong>📲 Instalar App en el Celular</strong>
+            <span class="pill-offline">App Offline</span>
+          </div>
+          <p class="small muted mt-6">• <strong>Android (Chrome):</strong> menú tres puntitos → "Instalar aplicación".</p>
+          <p class="small muted">• <strong>iPhone (Safari):</strong> Compartir → "Agregar a inicio".</p>
+          <button type="button" class="btn btn-green btn-block mt-8 hidden" id="btnInstalarPwaDirecto">⬇️ Instalar EntregaOk en pantalla principal</button>
+        </div>
+
+        <!-- Estilos y Colores de Fondo -->
+        <div class="card" id="cardTemas">
+          <div class="card-row-between">
+            <div>
+              <strong>🎨 Estilos y Colores de Fondo</strong>
+              <p class="small muted">Elegí modo Sol, Noche o tonos pastel</p>
+            </div>
+          </div>
+          <div class="theme-swatches mt-10" id="selectorTemas">
+            <button type="button" class="swatch active" data-theme="dark" style="background: linear-gradient(135deg,#0b1120,#10b981)" title="Noche Esmeralda"></button>
+            <button type="button" class="swatch" data-theme="light" style="background: linear-gradient(135deg,#f8fafc,#a7f3d0)" title="Sol Claro"></button>
+            <button type="button" class="swatch" data-theme="rose" style="background: linear-gradient(135deg,#1f1020,#f472b6)" title="Rosa Noche"></button>
+            <button type="button" class="swatch" data-theme="violet" style="background: linear-gradient(135deg,#151226,#8b5cf6)" title="Violeta"></button>
+            <button type="button" class="swatch" data-theme="ocean" style="background: linear-gradient(135deg,#0c192c,#38bdf8)" title="Azul Océano"></button>
+          </div>
+        </div>
+
+        <!-- Modo Sin Internet y Nube -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>📶 Modo Sin Internet y Nube</strong>
+            <span class="pill-offline" id="badgeSyncEstado">Conectado</span>
+          </div>
+          <p class="small muted mt-6">Podés anotar, editar, buscar y borrar aunque se corten los datos. Apenas vuelve el internet, todo se sincroniza solo.</p>
+          <button type="button" class="btn btn-green btn-block mt-10" id="btnSincronizarAhora">Sincronizar Ahora</button>
+        </div>
+
+        <!-- Agenda de Contactos (WA + ID Facebook) -->
+        <div class="card">
+          <div class="card-row-between">
+            <div>
+              <strong>📇 Agenda de Contactos (WA y FB)</strong>
+              <p class="small muted">Se guardan solos al anotar un cliente con su WhatsApp e ID de Facebook</p>
+            </div>
+            <button type="button" class="btn btn-blue btn-sm" id="btnNuevoContacto">+ Nuevo</button>
+          </div>
+          <input type="search" id="buscarContactos" class="mt-8" placeholder="Buscar contacto agendado por nombre, número o @FB..." />
+          <div id="listaContactosAgenda" class="stack-xs mt-8"></div>
+        </div>
+
+        <!-- Etiquetas de Repartidores -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>👥 Etiquetas de Repartidores</strong>
+            <button type="button" class="btn btn-green btn-sm" id="btnAgregarRepartidor">+ Agregar</button>
+          </div>
+          <div id="listaRepartidoresConfig" class="stack-xs mt-8"></div>
+        </div>
+
+        <!-- Plantilla WhatsApp: Entrega y Cobro -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>💬 Texto WhatsApp: Entrega y Cobro</strong>
+            <button type="button" class="link-muted" data-reset-tpl="entrega">Restaurar</button>
+          </div>
+          <p class="small text-blue mt-4">Etiquetas: {cliente}, {dia}, {fecha}, {destino}, {horario}, {notas}, {paquetes}, {total}, {metodo}, {alias}, {titular}.</p>
+          <textarea id="tplWhatsappEntrega" rows="6" class="mt-6"></textarea>
+          <label class="small mt-8">Alias de transferencia</label>
+          <input type="text" id="cfgAlias" placeholder="Ej: tu.alias.mp" />
+          <label class="small mt-6">Titular / Cuenta</label>
+          <input type="text" id="cfgTitular" placeholder="Ej: Nombre y Apellido (Banco / Billetera)" />
+          <label class="small mt-6">Nota fija de punto de encuentro / suplentes (opcional)</label>
+          <input type="text" id="cfgNotaEncuentro" placeholder="Ej: Punto de referencia o contacto alternativo" />
+        </div>
+
+        <!-- Plantilla WhatsApp: Pago Pendiente -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>⏳ Texto WhatsApp: Pago Pendiente</strong>
+            <button type="button" class="link-muted" data-reset-tpl="deuda">Restaurar</button>
+          </div>
+          <textarea id="tplWhatsappDeuda" rows="4" class="mt-6"></textarea>
+        </div>
+
+        <!-- Plantilla WhatsApp: Aviso de Retiro -->
+        <div class="card">
+          <div class="card-row-between">
+            <strong>📦 Texto WhatsApp: Aviso de Retiro</strong>
+            <button type="button" class="link-muted" data-reset-tpl="retiro">Restaurar</button>
+          </div>
+          <textarea id="tplWhatsappRetiro" rows="5" class="mt-6"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-green btn-block btn-lg" id="btnGuardarPlantillas">💾 Guardar Todos los Textos y Datos</button>
+
+        <!-- Base de Datos (Firebase) -->
+        <div class="card">
+          <strong>☁️ Base de Datos (Firebase)</strong>
+          <input type="url" id="cfgFirebaseUrl" class="mt-8" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
+          <div class="grid-2 mt-8">
+            <button type="button" class="btn btn-dark" id="btnGuardarFirebase">Guardar URL</button>
+            <button type="button" class="btn btn-dark" id="btnSincronizarFirebase">Restaurar Base</button>
+          </div>
+        </div>
+
+        <!-- Copiar Resumen General -->
+        <div class="card">
+          <strong>📋 Copiar Resumen General</strong>
+          <button type="button" class="btn btn-blue btn-block mt-8" id="btnCopiarReporteDia">Copiar Reporte del Día</button>
+        </div>
+
+        <!-- Respaldo Local (JSON) -->
+        <div class="card">
+          <strong>💾 Respaldo Local (JSON)</strong>
+          <p class="small muted mt-4">Descargá una copia de seguridad de tus retiros, entregas, caja y contactos o restaurala cuando quieras.</p>
+          <div class="grid-2 mt-8">
+            <button type="button" class="btn btn-dark" id="btnDescargarBackup">⬇️ Descargar JSON</button>
+            <label class="btn btn-dark text-center file-label">
+              ⬆️ Restaurar JSON
+              <input type="file" id="inputRestaurarBackup" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 pestañas iguales a la app) -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item" data-tab="retiros">
+        <span class="nav-ico">📦</span>
+        <span>Retiros</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="entregas">
+        <span class="nav-ico">🚚</span>
+        <span>Entregas</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="caja">
+        <span class="nav-ico">💲</span>
+        <span>Caja</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="servicios">
+        <span class="nav-ico">🏷️</span>
+        <span>Servicios</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="mas">
+        <span class="nav-ico">☰</span>
+        <span>Más</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL: AGENDAR / EDITAR RETIRO
+       ========================================================= -->
+  <div id="modalRetiro" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="tituloModalRetiro">📦 Agendar Retiro</h3>
+        <button type="button" class="close-x" data-close-modal="modalRetiro">✕</button>
+      </div>
+      <form id="formRetiro" class="stack-sm">
+        <input type="hidden" id="retiroEditId" />
+        <div class="field">
+          <label>Quien despacha / Cliente</label>
+          <input type="text" id="retiroCliente" list="datalistClientes" placeholder="Ej: Tienda / Local" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>WhatsApp <span class="muted">(opcional)</span></label>
+            <input type="tel" id="retiroWhatsapp" placeholder="1122334455" />
+          </div>
+          <div class="field">
+            <label>ID Facebook <span class="muted">(opcional)</span></label>
+            <input type="text" id="retiroFacebookId" placeholder="@usuario o ID FB" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Retirar en (Estación / Lugar)</label>
+          <input type="text" id="retiroLugar" placeholder="Ej: Morón Plaza Paracone" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Entrega a (Zona)</label>
+            <input type="text" id="retiroZonaEntrega" placeholder="Ej: Lanús / Once" />
+          </div>
+          <div class="field">
+            <label>Destinatario</label>
+            <input type="text" id="retiroDestinatario" placeholder="Ej: Brenda" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="retiroFecha" required />
+          </div>
+          <div class="field">
+            <label>Horario retiro</label>
+            <input type="text" id="retiroHorario" placeholder="Ej: 14:00" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Repartidor</label>
+            <select id="retiroRepartidor" class="select-repartidor"></select>
+          </div>
+          <div class="field">
+            <label>Cantidad / Paquetes</label>
+            <input type="text" id="retiroPaquetes" placeholder="1 paq M" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Notas / Referencia</label>
+          <input type="text" id="retiroNotas" placeholder="Ej: Lado estación" />
+        </div>
+        <button type="submit" class="btn btn-blue btn-block">Guardar Retiro</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: AGENDAR / EDITAR ENTREGA
+       ========================================================= -->
+  <div id="modalEntrega" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="tituloModalEntrega">🚚 Agendar Entrega</h3>
+        <button type="button" class="close-x" data-close-modal="modalEntrega">✕</button>
+      </div>
+      <form id="formEntrega" class="stack-sm">
+        <input type="hidden" id="entregaEditId" />
+        <div class="field">
+          <label>Cliente / Quien recibe</label>
+          <input type="text" id="entregaCliente" list="datalistClientes" placeholder="Ej: Milagros zapas" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>WhatsApp <span class="muted">(opcional)</span></label>
+            <input type="tel" id="entregaWhatsapp" placeholder="5491144935914" />
+          </div>
+          <div class="field">
+            <label>ID Facebook <span class="muted">(opcional)</span></label>
+            <input type="text" id="entregaFacebookId" placeholder="@usuario o ID FB" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Destino / Estación de entrega</label>
+          <input type="text" id="entregaDestino" placeholder="Ej: Lanús / Morón mac / Paracone" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="entregaFecha" required />
+          </div>
+          <div class="field">
+            <label>Horario encuentro</label>
+            <input type="text" id="entregaHorario" placeholder="Ej: 15:30" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Monto envío ($)</label>
+            <input type="number" id="entregaMonto" placeholder="2500" value="2500" />
+          </div>
+          <div class="field">
+            <label>Medio / Estado pago</label>
+            <select id="entregaEstadoPago">
+              <option value="pendiente">⏳ Pendiente (Por cobrar)</option>
+              <option value="efectivo">💵 Pagado Efectivo</option>
+              <option value="transferencia">📲 Pagado Transferencia / MP</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Repartidor</label>
+            <select id="entregaRepartidor" class="select-repartidor"></select>
+          </div>
+          <div class="field">
+            <label>Paquetes / Detalle</label>
+            <input type="text" id="entregaPaquetes" placeholder="1 paq" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Notas</label>
+          <input type="text" id="entregaNotas" placeholder="Referencia de entrega" />
+        </div>
+        <button type="submit" class="btn btn-green btn-block">Guardar Entrega</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: AVISO PARA PÁGINA DE FACEBOOK (Filtrado exacto por Día, Lugar y Franja Horaria sin mezclar)
+       ========================================================= -->
+  <div id="modalAvisoFb" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>f Aviso para Página de Facebook</h3>
+          <p class="small muted">Filtra estrictamente por día, lugar y horario sin mezclar turnos</p>
+        </div>
+        <button type="button" class="close-x" data-close-modal="modalAvisoFb">✕</button>
+      </div>
+
+      <div class="stack-sm">
+        <div class="grid-2">
+          <div class="field">
+            <label>Fecha del aviso</label>
+            <input type="date" id="fbFecha" />
+          </div>
+          <div class="field">
+            <label>Repartidor</label>
+            <select id="fbRepartidor" class="select-repartidor"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Lugar / Estación exacta <span class="muted">(filtra solo pedidos de ese lugar)</span></label>
+          <div class="row-gap-8">
+            <input type="text" id="fbLugar" placeholder="Ej: Morón mac, Paracone, Lanús..." autocomplete="off" />
+            <button type="button" class="btn btn-dark btn-sm" id="btnLimpiarLugarFb">Todos</button>
+          </div>
+          <div class="chips-wrap mt-6" id="chipsLugaresFb"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Desde (Hora inicio)</label>
+            <select id="fbHoraDesde"></select>
+          </div>
+          <div class="field">
+            <label>Hasta (Hora fin)</label>
+            <select id="fbHoraHasta"></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <label class="check-inline">
+            <input type="checkbox" id="fbFiltrarHorario" checked />
+            <span>No mezclar horarios (solo franja)</span>
+          </label>
+          <label class="check-inline">
+            <input type="checkbox" id="fbFiltrarLugarExacto" checked />
+            <span>No mezclar lugares</span>
+          </label>
+        </div>
+
+        <label class="check-inline">
+          <input type="checkbox" id="fbSoloPendientes" checked />
+          <span>Incluir solo entregas/retiros pendientes</span>
+        </label>
+
+        <div class="field">
+          <div class="card-row-between">
+            <label>IDs de Facebook detectados (<span id="fbCount">0</span>)</label>
+            <button type="button" class="link-green" id="btnRefrescarHoraFb">↻ Hora actual</button>
+          </div>
+          <div id="fbListaDetectados" class="detected-box"></div>
+        </div>
+
+        <div class="field">
+          <label>Publicación lista (editable):</label>
+          <textarea id="fbTextoFinal" rows="7"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-green btn-block" id="btnCopiarAvisoFb">📋 Copiar publicación para Facebook</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PAGOS PENDIENTES (DEUDORES)
+       ========================================================= -->
+  <div id="modalDeudores" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>⏳ Pagos Pendientes (Deudores)</h3>
+          <p class="small muted">Detalle de quién falta abonar y aviso por WhatsApp</p>
+        </div>
+        <button type="button" class="close-x" data-close-modal="modalDeudores">✕</button>
+      </div>
+      <div id="listaModalDeudores" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ANOTAR GASTO / SALIDA
+       ========================================================= -->
+  <div id="modalGasto" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>💸 Anotar Gasto / Salida</h3>
+        <button type="button" class="close-x" data-close-modal="modalGasto">✕</button>
+      </div>
+      <form id="formGasto" class="stack-sm">
+        <div class="field">
+          <label>Concepto / Motivo</label>
+          <input type="text" id="gastoConcepto" placeholder="Ej: SUBE, Nafta, Viáticos" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Monto ($)</label>
+            <input type="number" id="gastoMonto" placeholder="1500" required />
+          </div>
+          <div class="field">
+            <label>Medio de pago</label>
+            <select id="gastoMedio">
+              <option value="efectivo">💵 Efectivo</option>
+              <option value="transferencia">📲 Transferencia / MP</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Fecha</label>
+            <input type="date" id="gastoFecha" required />
+          </div>
+          <div class="field">
+            <label>Repartidor</label>
+            <select id="gastoRepartidor" class="select-repartidor"></select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-red btn-block">Guardar Gasto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: NUEVA TARIFA / SERVICIO
+       ========================================================= -->
+  <div id="modalTarifa" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🏷️ Agregar Zona / Tarifa</h3>
+        <button type="button" class="close-x" data-close-modal="modalTarifa">✕</button>
+      </div>
+      <form id="formTarifa" class="stack-sm">
+        <div class="field">
+          <label>Zona / Servicio</label>
+          <input type="text" id="tarifaZona" placeholder="Ej: Lanús / Morón / Retiro + Entrega" required />
+        </div>
+        <div class="field">
+          <label>Precio ($)</label>
+          <input type="number" id="tarifaPrecio" placeholder="2500" required />
+        </div>
+        <button type="submit" class="btn btn-green btn-block">Guardar Tarifa</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: NUEVO / EDITAR CONTACTO AGENDA (WA + ID FACEBOOK)
+       ========================================================= -->
+  <div id="modalContacto" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>📇 Contacto Agenda</h3>
+        <button type="button" class="close-x" data-close-modal="modalContacto">✕</button>
+      </div>
+      <form id="formContacto" class="stack-sm">
+        <input type="hidden" id="contactoEditId" />
+        <div class="field">
+          <label>Nombre / Cliente</label>
+          <input type="text" id="contactoNombre" placeholder="Ej: Brenda" required />
+        </div>
+        <div class="field">
+          <label>WhatsApp</label>
+          <input type="tel" id="contactoWhatsapp" placeholder="5491137883671" />
+        </div>
+        <div class="field">
+          <label>ID de Facebook</label>
+          <input type="text" id="contactoFacebookId" placeholder="@brenda.ok o ID numérico" />
+        </div>
+        <button type="submit" class="btn btn-blue btn-block">Guardar Contacto</button>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="datalistClientes"></datalist>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
