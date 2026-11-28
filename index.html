@@ -10,17 +10,679 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #19243e;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    body[data-theme="rose"] {
+      --bg: #1a0f1c;
+      --surface: #27162a;
+      --surface-2: #341d38;
+    }
+
+    body[data-theme="violet"] {
+      --bg: #120f24;
+      --surface: #1c1736;
+      --surface-2: #262047;
+    }
+
+    body[data-theme="ocean"] {
+      --bg: #081526;
+      --surface: #0f233d;
+      --surface-2: #163154;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .brand-logo-lg {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--green);
+      color: #04130d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .pin-input {
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 0.5rem;
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding-bottom: 84px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #042117;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .version-pill, .badge-v {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .pill-fb {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .pill-team {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .header-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: rgba(139, 92, 246, 0.22);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .live-badge {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .user-subtext {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .main-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-subhead {
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .sub-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .filter-bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .filter-bar-card input[type="search"] {
+      grid-column: 1 / -1;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+    }
+
+    .btn-lg {
+      padding: 14px;
+      font-size: 0.96rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-green { background: var(--green); color: #041f15; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-amber { background: var(--amber); color: #1f1300; }
+    .btn-red { background: var(--red); color: #ffffff; }
+    .btn-red-outline {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-dark {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .segmented-control button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .segmented-control button.active {
+      background: var(--green);
+      color: #041f15;
+    }
+
+    .date-navigator {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-arrow {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      border-radius: 14px;
+      padding: 11px 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-green { background: rgba(16, 185, 129, 0.12); }
+    .kpi-red { background: rgba(239, 68, 68, 0.12); }
+    .kpi-blue { background: rgba(59, 130, 246, 0.12); }
+
+    .kpi-label { font-size: 0.75rem; color: var(--muted); }
+    .kpi-value { font-size: 1.05rem; font-weight: 800; }
+    .kpi-green .kpi-value { color: #34d399; }
+    .kpi-red .kpi-value { color: #f87171; }
+    .kpi-blue .kpi-value { color: #60a5fa; }
+
+    .payment-bar-block {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .progress-fill { height: 100%; border-radius: 999px; }
+    .fill-amber { background: var(--amber); }
+    .fill-green { background: var(--green); }
+
+    .debt-banner {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .debt-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .debt-total { font-size: 1.05rem; }
+
+    .card-row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 10px 0;
+    }
+
+    .stack-xs { display: flex; flex-direction: column; gap: 6px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .cards-stack { display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-gap-6 { display: flex; align-items: center; gap: 6px; }
+    .row-gap-8 { display: flex; align-items: center; gap: 8px; }
+    .flex-1 { flex: 1; }
+    .mt-4 { margin-top: 4px; }
+    .mt-6 { margin-top: 6px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-10 { margin-top: 10px; }
+    .small { font-size: 0.8rem; }
+    .muted { color: var(--muted); }
+    .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+    .text-green { color: #34d399; }
+    .text-red { color: #f87171; }
+    .text-blue { color: #60a5fa; }
+    .text-amber { color: #fbbf24; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+
+    .tag-ef, .tag-tr, .tag-pend, .tag-mini {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .tag-ef { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .tag-tr { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .tag-pend { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .tag-mini { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+
+    .status-pill, .pill-offline {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-green, .pill-offline { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .pill-blue { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .pill-amber { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+    .card-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pills { display: flex; gap: 4px; }
+    .mini-pills button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .mini-pills button.active {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .invite-code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.15rem;
+    }
+
+    .theme-swatches { display: flex; gap: 10px; }
+    .swatch {
+      width: 44px;
+      height: 30px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active { border-color: var(--green); }
+
+    .link-green { background: none; border: none; color: #34d399; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .link-amber { background: none; border: none; color: #fbbf24; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .link-muted { background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 0.8rem; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 40;
+    }
+
+    .bottom-nav .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .bottom-nav .nav-item.active { color: var(--green); }
+    .nav-ico { font-size: 1.15rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .close-x {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .check-inline input {
+      width: auto;
+      accent-color: var(--green);
+    }
+
+    .detected-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .detected-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
 </head>
 <body data-theme="dark">
-  <!-- PANTALLA DE LOGIN (solo visible si NO hay sesión activa guardada) -->
   <div id="pantallaLogin" class="login-screen hidden">
     <div class="login-card">
       <div class="brand-logo-lg">⇄</div>
       <h1>EntregaOk <span class="badge-v">v18</span></h1>
       <p class="muted">Gestión de envíos punto a punto, retiros, entregas y caja</p>
-
-      <form id="formLogin" class="stack-md">
+      <form id="formLogin" class="stack-md mt-10">
         <div class="field">
           <label for="loginNombre">Tu Nombre</label>
           <input type="text" id="loginNombre" placeholder="Ej: Geor / Manu" required />
@@ -37,7 +699,7 @@
           </select>
         </div>
         <div class="field">
-          <label for="loginCodigoEquipo">Código de Equipo (opcional para unirse)</label>
+          <label for="loginCodigoEquipo">Código de Equipo (opcional)</label>
           <input type="text" id="loginCodigoEquipo" placeholder="Ej: EQ-7156" />
         </div>
         <button type="submit" class="btn btn-green btn-block">Ingresar a EntregaOk</button>
@@ -45,22 +707,19 @@
     </div>
   </div>
 
-  <!-- BLOQUEO RÁPIDO POR PIN -->
   <div id="pantallaPin" class="login-screen hidden">
     <div class="login-card">
       <div class="brand-logo-lg">🔒</div>
       <h2>Sesión Bloqueada</h2>
       <p class="muted">Ingresá tu PIN de 4 dígitos para continuar</p>
-      <form id="formDesbloquearPin" class="stack-md">
+      <form id="formDesbloquearPin" class="stack-md mt-10">
         <input type="password" id="inputPinDesbloqueo" maxlength="4" inputmode="numeric" placeholder="••••" class="pin-input" required />
         <button type="submit" class="btn btn-green btn-block">Desbloquear</button>
       </form>
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
-  <div id="appPrincipal" class="app-shell hidden">
-    <!-- BARRA SUPERIOR FIJA (Idéntica a EntregaOk) -->
+  <div id="appPrincipal" class="app-shell">
     <header class="app-header">
       <div class="header-top">
         <div class="brand-row">
@@ -83,12 +742,7 @@
       </div>
     </header>
 
-    <!-- CONTENIDO DE PESTAÑAS (Se restaura la última pestaña activa al recargar) -->
     <main class="main-content">
-
-      <!-- =========================================================
-           1. PESTAÑA RETIROS
-           ========================================================= -->
       <section id="tab-retiros" class="tab-view hidden">
         <div class="section-header-row">
           <div>
@@ -97,20 +751,15 @@
           </div>
           <button type="button" class="btn btn-blue" id="btnNuevoRetiro">+ Retiro</button>
         </div>
-
         <div class="filter-bar-card">
           <input type="date" id="filtroFechaRetiros" />
           <select id="filtroRepartidorRetiros" class="select-repartidor"></select>
           <input type="search" id="buscarRetiros" placeholder="Buscar tienda, lugar, @FB..." />
         </div>
-
         <div id="listaRetiros" class="cards-stack"></div>
       </section>
 
-      <!-- =========================================================
-           2. PESTAÑA ENTREGAS
-           ========================================================= -->
-      <section id="tab-entregas" class="tab-view hidden">
+      <section id="tab-entregas" class="tab-view">
         <div class="section-header-row">
           <div>
             <h2>Entregas</h2>
@@ -118,19 +767,14 @@
           </div>
           <button type="button" class="btn btn-green" id="btnNuevaEntrega">+ Entrega</button>
         </div>
-
         <div class="filter-bar-card">
           <input type="date" id="filtroFechaEntregas" />
           <select id="filtroRepartidorEntregas" class="select-repartidor"></select>
           <input type="search" id="buscarEntregas" placeholder="Buscar cliente, destino, @FB..." />
         </div>
-
         <div id="listaEntregas" class="cards-stack"></div>
       </section>
 
-      <!-- =========================================================
-           3. PESTAÑA CAJA Y MOVIMIENTOS
-           ========================================================= -->
       <section id="tab-caja" class="tab-view hidden">
         <div class="section-header-row">
           <div>
@@ -177,7 +821,6 @@
             <span class="eyebrow">POR MEDIO DE PAGO (PERÍODO)</span>
             <span class="muted small">Neto real</span>
           </div>
-
           <div class="payment-bar-block">
             <div class="card-row-between">
               <span>💵 Efectivo</span>
@@ -187,9 +830,8 @@
               <span id="cajaEfectivoIn">Ingresos: +$0</span>
               <span id="cajaEfectivoOut">Gastos: -$0</span>
             </div>
-            <div class="progress-track"><div class="progress-fill fill-amber" id="barEfectivo" style="width: 50%"></div></div>
+            <div class="progress-track"><div class="progress-fill fill-amber" style="width: 50%"></div></div>
           </div>
-
           <div class="payment-bar-block">
             <div class="card-row-between">
               <span>📲 Transferencia / MP</span>
@@ -199,9 +841,8 @@
               <span id="cajaTransfIn">Ingresos: +$0</span>
               <span id="cajaTransfOut">Gastos: -$0</span>
             </div>
-            <div class="progress-track"><div class="progress-fill fill-green" id="barTransf" style="width: 50%"></div></div>
+            <div class="progress-track"><div class="progress-fill fill-green" style="width: 50%"></div></div>
           </div>
-
           <div class="card-divider"></div>
           <div class="card-row-between small">
             <span class="muted">Separación Ingresos:</span>
@@ -209,7 +850,6 @@
           </div>
         </div>
 
-        <!-- POR COBRAR (DEUDORES PENDIENTES) -->
         <div class="card debt-banner">
           <div class="card-row-between">
             <div>
@@ -223,13 +863,11 @@
           </div>
         </div>
 
-        <!-- RENDIMIENTO POR REPARTIDOR -->
         <div class="card">
           <span class="eyebrow">RENDIMIENTO POR PERSONA / REPARTIDOR (PERÍODO)</span>
           <div id="listaRendimientoRepartidores" class="stack-sm mt-8"></div>
         </div>
 
-        <!-- MOVIMIENTOS DETALLADOS -->
         <div class="card">
           <div class="card-row-between">
             <strong>📋 MOVIMIENTOS DETALLADOS</strong>
@@ -244,9 +882,6 @@
         </div>
       </section>
 
-      <!-- =========================================================
-           4. PESTAÑA SERVICIOS Y TARIFAS
-           ========================================================= -->
       <section id="tab-servicios" class="tab-view hidden">
         <div class="section-header-row">
           <div>
@@ -255,7 +890,6 @@
           </div>
           <button type="button" class="btn btn-green" id="btnAbrirNuevaTarifa">+ Agregar</button>
         </div>
-
         <div class="card surcharge-card">
           <strong class="text-amber">⚡ Recargo por Cambio de Fecha</strong>
           <p class="small muted mt-4">Se sugiere opcionalmente cuando editás una entrega para otra fecha y se suma al total.</p>
@@ -265,15 +899,10 @@
             <button type="button" class="btn btn-amber" id="btnGuardarRecargo">Guardar</button>
           </div>
         </div>
-
         <div id="listaTarifas" class="stack-sm"></div>
       </section>
 
-      <!-- =========================================================
-           5. PESTAÑA MÁS (CUENTA, EQUIPO, INSTALAR APP, PLANTILLAS, FIREBASE, RESPALDO)
-           ========================================================= -->
       <section id="tab-mas" class="tab-view hidden">
-        <!-- Tarjeta Cuenta Administradora -->
         <div class="card">
           <div class="card-row-between">
             <div>
@@ -293,7 +922,6 @@
           </div>
         </div>
 
-        <!-- Roles, Equipo e Invitaciones -->
         <div class="card">
           <h3>🛡️ Roles, Equipo e Invitaciones</h3>
           <p class="small muted">Controlá quién entra al equipo y qué puede ver o hacer</p>
@@ -312,7 +940,6 @@
           </div>
         </div>
 
-        <!-- Historial de Actividad del Equipo -->
         <div class="card">
           <div class="card-row-between">
             <h3>🕵️ Historial de Actividad del Equipo</h3>
@@ -323,25 +950,19 @@
 
         <h3 class="section-subhead">Personalización y Herramientas</h3>
 
-        <!-- Instalar App en el Celular (PWA directa) -->
-        <div class="card install-card">
+        <div class="card">
           <div class="card-row-between">
             <strong>📲 Instalar App en el Celular</strong>
             <span class="pill-offline">App Offline</span>
           </div>
-          <p class="small muted mt-6">• <strong>Android (Chrome):</strong> menú tres puntitos → "Instalar aplicación".</p>
+          <p class="small muted mt-6">• <strong>Android (Chrome):</strong> menú tres puntitos → "Instalar aplicación" o "Agregar a la pantalla principal".</p>
           <p class="small muted">• <strong>iPhone (Safari):</strong> Compartir → "Agregar a inicio".</p>
           <button type="button" class="btn btn-green btn-block mt-8 hidden" id="btnInstalarPwaDirecto">⬇️ Instalar EntregaOk en pantalla principal</button>
         </div>
 
-        <!-- Estilos y Colores de Fondo -->
         <div class="card" id="cardTemas">
-          <div class="card-row-between">
-            <div>
-              <strong>🎨 Estilos y Colores de Fondo</strong>
-              <p class="small muted">Elegí modo Sol, Noche o tonos pastel</p>
-            </div>
-          </div>
+          <strong>🎨 Estilos y Colores de Fondo</strong>
+          <p class="small muted">Elegí modo Sol, Noche o tonos</p>
           <div class="theme-swatches mt-10" id="selectorTemas">
             <button type="button" class="swatch active" data-theme="dark" style="background: linear-gradient(135deg,#0b1120,#10b981)" title="Noche Esmeralda"></button>
             <button type="button" class="swatch" data-theme="light" style="background: linear-gradient(135deg,#f8fafc,#a7f3d0)" title="Sol Claro"></button>
@@ -351,17 +972,15 @@
           </div>
         </div>
 
-        <!-- Modo Sin Internet y Nube -->
         <div class="card">
           <div class="card-row-between">
             <strong>📶 Modo Sin Internet y Nube</strong>
-            <span class="pill-offline" id="badgeSyncEstado">Conectado</span>
+            <span class="pill-offline">Conectado</span>
           </div>
           <p class="small muted mt-6">Podés anotar, editar, buscar y borrar aunque se corten los datos. Apenas vuelve el internet, todo se sincroniza solo.</p>
           <button type="button" class="btn btn-green btn-block mt-10" id="btnSincronizarAhora">Sincronizar Ahora</button>
         </div>
 
-        <!-- Agenda de Contactos (WA + ID Facebook) -->
         <div class="card">
           <div class="card-row-between">
             <div>
@@ -374,7 +993,6 @@
           <div id="listaContactosAgenda" class="stack-xs mt-8"></div>
         </div>
 
-        <!-- Etiquetas de Repartidores -->
         <div class="card">
           <div class="card-row-between">
             <strong>👥 Etiquetas de Repartidores</strong>
@@ -383,7 +1001,6 @@
           <div id="listaRepartidoresConfig" class="stack-xs mt-8"></div>
         </div>
 
-        <!-- Plantilla WhatsApp: Entrega y Cobro -->
         <div class="card">
           <div class="card-row-between">
             <strong>💬 Texto WhatsApp: Entrega y Cobro</strong>
@@ -399,7 +1016,6 @@
           <input type="text" id="cfgNotaEncuentro" placeholder="Ej: Punto de referencia o contacto alternativo" />
         </div>
 
-        <!-- Plantilla WhatsApp: Pago Pendiente -->
         <div class="card">
           <div class="card-row-between">
             <strong>⏳ Texto WhatsApp: Pago Pendiente</strong>
@@ -408,7 +1024,6 @@
           <textarea id="tplWhatsappDeuda" rows="4" class="mt-6"></textarea>
         </div>
 
-        <!-- Plantilla WhatsApp: Aviso de Retiro -->
         <div class="card">
           <div class="card-row-between">
             <strong>📦 Texto WhatsApp: Aviso de Retiro</strong>
@@ -419,7 +1034,6 @@
 
         <button type="button" class="btn btn-green btn-block btn-lg" id="btnGuardarPlantillas">💾 Guardar Todos los Textos y Datos</button>
 
-        <!-- Base de Datos (Firebase) -->
         <div class="card">
           <strong>☁️ Base de Datos (Firebase)</strong>
           <input type="url" id="cfgFirebaseUrl" class="mt-8" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" />
@@ -429,13 +1043,11 @@
           </div>
         </div>
 
-        <!-- Copiar Resumen General -->
         <div class="card">
           <strong>📋 Copiar Resumen General</strong>
           <button type="button" class="btn btn-blue btn-block mt-8" id="btnCopiarReporteDia">Copiar Reporte del Día</button>
         </div>
 
-        <!-- Respaldo Local (JSON) -->
         <div class="card">
           <strong>💾 Respaldo Local (JSON)</strong>
           <p class="small muted mt-4">Descargá una copia de seguridad de tus retiros, entregas, caja y contactos o restaurala cuando quieras.</p>
@@ -450,13 +1062,12 @@
       </section>
     </main>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 pestañas iguales a la app) -->
     <nav class="bottom-nav">
       <button type="button" class="nav-item" data-tab="retiros">
         <span class="nav-ico">📦</span>
         <span>Retiros</span>
       </button>
-      <button type="button" class="nav-item" data-tab="entregas">
+      <button type="button" class="nav-item active" data-tab="entregas">
         <span class="nav-ico">🚚</span>
         <span>Entregas</span>
       </button>
@@ -475,9 +1086,7 @@
     </nav>
   </div>
 
-  <!-- =========================================================
-       MODAL: AGENDAR / EDITAR RETIRO
-       ========================================================= -->
+  <!-- MODALES -->
   <div id="modalRetiro" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -543,9 +1152,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: AGENDAR / EDITAR ENTREGA
-       ========================================================= -->
   <div id="modalEntrega" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -615,9 +1221,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: AVISO PARA PÁGINA DE FACEBOOK (Filtrado exacto por Día, Lugar y Franja Horaria sin mezclar)
-       ========================================================= -->
   <div id="modalAvisoFb" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -663,7 +1266,7 @@
         <div class="grid-2">
           <label class="check-inline">
             <input type="checkbox" id="fbFiltrarHorario" checked />
-            <span>No mezclar horarios (solo franja)</span>
+            <span>No mezclar horarios</span>
           </label>
           <label class="check-inline">
             <input type="checkbox" id="fbFiltrarLugarExacto" checked />
@@ -673,7 +1276,7 @@
 
         <label class="check-inline">
           <input type="checkbox" id="fbSoloPendientes" checked />
-          <span>Incluir solo entregas/retiros pendientes</span>
+          <span>Incluir solo pedidos pendientes</span>
         </label>
 
         <div class="field">
@@ -694,9 +1297,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: PAGOS PENDIENTES (DEUDORES)
-       ========================================================= -->
   <div id="modalDeudores" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -710,9 +1310,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: ANOTAR GASTO / SALIDA
-       ========================================================= -->
   <div id="modalGasto" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -752,9 +1349,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: NUEVA TARIFA / SERVICIO
-       ========================================================= -->
   <div id="modalTarifa" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -775,9 +1369,6 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       MODAL: NUEVO / EDITAR CONTACTO AGENDA (WA + ID FACEBOOK)
-       ========================================================= -->
   <div id="modalContacto" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -805,13 +1396,1062 @@
 
   <datalist id="datalistClientes"></datalist>
 
-  <script src="app.js"></script>
   <script>
+    // Limpia Service Workers viejos problemáticos si existían
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((r) => r.unregister());
       });
     }
+
+    const STORAGE_KEY = "entregaok_v18_state";
+    const SESSION_KEY = "entregaok_v18_session";
+    const ACTIVE_TAB_KEY = "entregaok_v18_active_tab";
+    const SCROLL_POS_KEY = "entregaok_v18_scroll_y";
+
+    let deferredInstallPrompt = null;
+    let periodoCajaActual = "mes";
+    let filtroMovTipo = "todos";
+
+    function hoyISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function horaAhoraHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function limpiarFbId(val) {
+      return (val || "").trim().replace(/^@+/, "");
+    }
+
+    function formatearPesos(num) {
+      return "$" + (Number(num) || 0).toLocaleString("es-AR");
+    }
+
+    const PLANTILLAS_DEFAULT = {
+      entrega: `Hola {cliente}, buen {dia} 👋
+Te paso el resumen y los datos de tu envío:
+
+| Confirmar asistencia {dia} ({fecha}) |
+• {destino} {horario}
+{notas}
+
+🛍️ {paquetes}
+• Total: {total} ({metodo})
+• Alias: {alias} | Titular: {titular}`,
+      deuda: `Hola {cliente}, ¿cómo estás? 😊 Te recuerdo que quedó pendiente el pago de {total} por el envío a {destino} ({fecha}).
+Alias: {alias} ({titular}). ¡Gracias!`,
+      retiro: `Hola {tienda}! Te escribo para coordinar el retiro en {lugar_retiro} ({fecha} {horario}).
+{entrega_bloque}
+{lista_nombres}
+{notas_bloque}
+¡Avísame cuando estés!`
+    };
+
+    const ESTADO_INICIAL = {
+      config: {
+        theme: "dark",
+        pin: "",
+        pinBloqueado: false,
+        codigoEquipo: "EQ-7156",
+        recargoCambioFecha: 1500,
+        alias: "",
+        titular: "",
+        notaEncuentro: "",
+        firebaseUrl: "https://rutaexpress-app-default-rtdb.firebaseio.com",
+        repartidores: ["Persona 1", "Persona 2"],
+        plantillas: { ...PLANTILLAS_DEFAULT }
+      },
+      miembros: [{ nombre: "Geor", email: "georm824@gmail.com", rol: "Admin" }],
+      contactos: [
+        { id: "c1", nombre: "Brenda", whatsapp: "5491137883671", facebookId: "brenda.ok" },
+        { id: "c2", nombre: "Dalila", whatsapp: "5491157042222", facebookId: "" },
+        { id: "c3", nombre: "Jesus", whatsapp: "5491127980791", facebookId: "" },
+        { id: "c4", nombre: "Lourdes flores", whatsapp: "5491144935914", facebookId: "lourdes.flores" }
+      ],
+      tarifas: [],
+      retiros: [],
+      entregas: [
+        { id: "e1", cliente: "Mi Isabela", whatsapp: "", facebookId: "mi.isabela.ok", destino: "Lanus", fecha: hoyISO(), horario: "14:00", monto: 2500, estadoPago: "pendiente", repartidor: "Persona 1", paquetes: "1 paq", notas: "", entregado: false },
+        { id: "e2", cliente: "Lourdes flores", whatsapp: "5491144935914", facebookId: "lourdes.flores", destino: "Lanus", fecha: hoyISO(), horario: "14:30", monto: 2500, estadoPago: "pendiente", repartidor: "Persona 1", paquetes: "1 paq", notas: "", entregado: false },
+        { id: "e3", cliente: "Milagros zapas", whatsapp: "", facebookId: "milagros.zapas", destino: "Morón mac", fecha: hoyISO(), horario: "16:00", monto: 3000, estadoPago: "efectivo", repartidor: "Persona 1", paquetes: "1 paq", notas: "", entregado: false }
+      ],
+      gastos: [],
+      historial: [{ texto: "Geor: Inició versión 18 limpia", hora: `Hoy ${horaAhoraHHMM()}` }]
+    };
+
+    function cargarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(ESTADO_INICIAL));
+          return JSON.parse(JSON.stringify(ESTADO_INICIAL));
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...ESTADO_INICIAL,
+          ...parsed,
+          config: {
+            ...ESTADO_INICIAL.config,
+            ...(parsed.config || {}),
+            plantillas: { ...PLANTILLAS_DEFAULT, ...((parsed.config && parsed.config.plantillas) || {}) }
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(ESTADO_INICIAL));
+      }
+    }
+
+    let state = cargarEstado();
+
+    function guardarEstado() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function registrarActividad(accion) {
+      const sesion = obtenerSesion();
+      const autor = sesion ? sesion.nombre : "Usuario";
+      state.historial.unshift({ texto: `${autor}: ${accion}`, hora: `Hoy ${horaAhoraHHMM()}` });
+      if (state.historial.length > 15) state.historial.length = 15;
+    }
+
+    function obtenerSesion() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function guardarSesion(s) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    }
+
+    function inicializarSesionSinParpadeo() {
+      let sesion = obtenerSesion();
+      if (!sesion && localStorage.getItem("entregaok_logged_out") !== "1") {
+        sesion = { nombre: "Geor", email: "georm824@gmail.com", rol: "Administradora", codigoEquipo: state.config.codigoEquipo };
+        guardarSesion(sesion);
+      }
+
+      const pLogin = document.getElementById("pantallaLogin");
+      const pPin = document.getElementById("pantallaPin");
+      const app = document.getElementById("appPrincipal");
+
+      if (!sesion) {
+        pLogin.classList.remove("hidden");
+        pPin.classList.add("hidden");
+        app.classList.add("hidden");
+        return false;
+      }
+      if (state.config.pin && state.config.pinBloqueado) {
+        pLogin.classList.add("hidden");
+        pPin.classList.remove("hidden");
+        app.classList.add("hidden");
+        return false;
+      }
+      pLogin.classList.add("hidden");
+      pPin.classList.add("hidden");
+      app.classList.remove("hidden");
+
+      document.getElementById("badgeRolUsuario").textContent = sesion.rol.includes("Admin") ? "👑 Admin" : "🚚 Equipo";
+      document.getElementById("textoUsuarioActivo").textContent = `${sesion.nombre} • ${sesion.rol}`;
+      document.getElementById("perfilNombre").textContent = sesion.nombre;
+      document.getElementById("perfilEmail").textContent = sesion.email;
+      return true;
+    }
+
+    function cambiarPestana(tabName, guardar = true) {
+      const valid = ["retiros", "entregas", "caja", "servicios", "mas"];
+      const target = valid.includes(tabName) ? tabName : "entregas";
+      document.querySelectorAll(".tab-view").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `tab-${target}`);
+      });
+      document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === target);
+      });
+      if (guardar) localStorage.setItem(ACTIVE_TAB_KEY, target);
+    }
+
+    window.addEventListener("scroll", () => {
+      sessionStorage.setItem(SCROLL_POS_KEY, String(window.scrollY));
+    }, { passive: true });
+
+    function sincronizarContactoAutomatico(nombre, whatsapp, facebookId) {
+      const nom = (nombre || "").trim();
+      if (!nom) return;
+      const wa = (whatsapp || "").trim();
+      const fb = limpiarFbId(facebookId);
+      const idx = state.contactos.findIndex((c) => c.nombre.toLowerCase() === nom.toLowerCase());
+      if (idx >= 0) {
+        if (wa) state.contactos[idx].whatsapp = wa;
+        if (fb) state.contactos[idx].facebookId = fb;
+      } else {
+        state.contactos.unshift({ id: "c-" + Date.now(), nombre: nom, whatsapp: wa, facebookId: fb });
+      }
+    }
+
+    function autocompletarDesdeAgenda(nombreVal, waId, fbId) {
+      const nom = (nombreVal || "").trim().toLowerCase();
+      if (!nom) return;
+      const c = state.contactos.find((x) => x.nombre.toLowerCase() === nom);
+      if (c) {
+        const waEl = document.getElementById(waId);
+        const fbEl = document.getElementById(fbId);
+        if (waEl && !waEl.value.trim() && c.whatsapp) waEl.value = c.whatsapp;
+        if (fbEl && !fbEl.value.trim() && c.facebookId) fbEl.value = c.facebookId;
+      }
+    }
+
+    function actualizarDatalistClientes() {
+      const dl = document.getElementById("datalistClientes");
+      dl.innerHTML = "";
+      const set = new Set();
+      state.contactos.forEach((c) => set.add(c.nombre));
+      state.entregas.forEach((e) => set.add(e.cliente));
+      state.retiros.forEach((r) => set.add(r.cliente));
+      set.forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        dl.appendChild(opt);
+      });
+    }
+
+    function poblarSelectoresHoraFb() {
+      const sD = document.getElementById("fbHoraDesde");
+      const sH = document.getElementById("fbHoraHasta");
+      sD.innerHTML = "";
+      sH.innerHTML = "";
+      for (let m = 0; m < 24 * 60; m += 30) {
+        const h = Math.floor(m / 60);
+        const min = m % 60;
+        const val = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        const ampm = h >= 12 ? "p.m." : "a.m.";
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        const lbl = `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
+        sD.add(new Option(lbl, val));
+        sH.add(new Option(lbl, val));
+      }
+    }
+
+    function sugerirFranjaHorariaActual() {
+      const d = new Date();
+      let h = d.getHours();
+      let m = d.getMinutes();
+      if (m > 30) { h += 1; m = 0; } else if (m > 0) { m = 30; }
+      const ini = ((h * 60 + m) + 1440) % 1440;
+      const fin = (ini + 120) % 1440;
+      const fmt = (mins) => `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+      document.getElementById("fbHoraDesde").value = fmt(ini);
+      document.getElementById("fbHoraHasta").value = fmt(fin);
+    }
+
+    function textoHoraAmPm(hhmm) {
+      if (!hhmm || !hhmm.includes(":")) return hhmm;
+      const [hS, mS] = hhmm.split(":");
+      const h = parseInt(hS, 10);
+      const m = parseInt(mS, 10);
+      const ampm = h >= 12 ? "p.m." : "a.m.";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function textoHoraAMinutos(txt) {
+      if (!txt) return null;
+      const mMatch = txt.toLowerCase().trim().match(/(\d{1,2})(?::(\d{2}))?/);
+      if (!mMatch) return null;
+      let h = parseInt(mMatch[1], 10);
+      const min = mMatch[2] ? parseInt(mMatch[2], 10) : 0;
+      if ((txt.toLowerCase().includes("pm") || txt.toLowerCase().includes("p.m")) && h < 12) h += 12;
+      return h * 60 + min;
+    }
+
+    function normLugar(txt) {
+      return (txt || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+    }
+
+    function actualizarChipsLugaresFb(fechaSel) {
+      const cont = document.getElementById("chipsLugaresFb");
+      cont.innerHTML = "";
+      const set = new Set(["Morón mac", "Paracone", "Lanús", "Merlo"]);
+      state.entregas.forEach((e) => { if (!fechaSel || e.fecha === fechaSel) set.add(e.destino); });
+      state.retiros.forEach((r) => { if (!fechaSel || r.fecha === fechaSel) set.add(r.lugar); });
+      set.forEach((lug) => {
+        if (!lug) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip-btn";
+        b.textContent = `📍 ${lug}`;
+        b.onclick = () => {
+          document.getElementById("fbLugar").value = lug;
+          renderizarAvisoFacebook();
+        };
+        cont.appendChild(b);
+      });
+    }
+
+    function renderizarAvisoFacebook() {
+      const fecha = document.getElementById("fbFecha").value;
+      const rep = document.getElementById("fbRepartidor").value;
+      const lugarRaw = document.getElementById("fbLugar").value.trim();
+      const lugarNorm = normLugar(lugarRaw);
+      const desde = document.getElementById("fbHoraDesde").value;
+      const hasta = document.getElementById("fbHoraHasta").value;
+      const filtrarHorario = document.getElementById("fbFiltrarHorario").checked;
+      const filtrarLugar = document.getElementById("fbFiltrarLugarExacto").checked;
+      const soloPendientes = document.getElementById("fbSoloPendientes").checked;
+
+      const minDesde = textoHoraAMinutos(desde);
+      const minHasta = textoHoraAMinutos(hasta);
+
+      const todos = [
+        ...state.entregas.map((e) => ({
+          id: e.id, origenLista: "entregas", tipo: "Entrega", cliente: e.cliente,
+          facebookId: e.facebookId || (state.contactos.find((c) => c.nombre.toLowerCase() === e.cliente.toLowerCase())?.facebookId || ""),
+          lugar: e.destino, fecha: e.fecha, horario: e.horario, repartidor: e.repartidor, pendiente: !e.entregado
+        })),
+        ...state.retiros.map((r) => ({
+          id: r.id, origenLista: "retiros", tipo: "Retiro", cliente: r.cliente,
+          facebookId: r.facebookId || (state.contactos.find((c) => c.nombre.toLowerCase() === r.cliente.toLowerCase())?.facebookId || ""),
+          lugar: r.lugar, fecha: r.fecha, horario: r.horario, repartidor: r.repartidor, pendiente: !r.retirado
+        }))
+      ];
+
+      const filtrados = todos.filter((item) => {
+        if (fecha && item.fecha !== fecha) return false;
+        if (rep && rep !== "Todos" && item.repartidor !== rep) return false;
+        if (soloPendientes && !item.pendiente) return false;
+        if (filtrarLugar && lugarNorm) {
+          const itemLugar = normLugar(item.lugar);
+          if (itemLugar !== lugarNorm && !itemLugar.includes(lugarNorm)) return false;
+        }
+        if (filtrarHorario && minDesde !== null && minHasta !== null) {
+          const minItem = textoHoraAMinutos(item.horario);
+          if (minItem === null) return false;
+          if (minDesde <= minHasta) {
+            if (minItem < minDesde || minItem > minHasta) return false;
+          } else {
+            if (minItem < minDesde && minItem > minHasta) return false;
+          }
+        }
+        return true;
+      });
+
+      document.getElementById("fbCount").textContent = filtrados.length;
+      const box = document.getElementById("fbListaDetectados");
+      box.innerHTML = "";
+      if (filtrados.length === 0) {
+        box.innerHTML = `<p class="small muted">No hay pedidos que coincidan con ese día, lugar y horario.</p>`;
+      }
+
+      const menciones = [];
+      const vistas = new Set();
+
+      filtrados.forEach((item) => {
+        const fbClean = limpiarFbId(item.facebookId);
+        const mencion = fbClean ? `@${fbClean}` : `@${item.cliente}`;
+        if (!vistas.has(mencion.toLowerCase())) {
+          vistas.add(mencion.toLowerCase());
+          menciones.push(mencion);
+        }
+
+        const row = document.createElement("div");
+        row.className = "detected-row";
+        row.innerHTML = `
+          <div>
+            <strong>${mencion}</strong> <span class="tag-mini">${item.tipo}</span>
+            <div class="small muted">📍 ${item.lugar} • 🕒 ${item.horario || "Sin hora"} • 📅 ${item.fecha}</div>
+          </div>
+          ${fbClean ? `<span class="pill-offline">✓ ID FB</span>` : `<button type="button" class="btn btn-dark btn-sm">+ ID FB</button>`}
+        `;
+        const btnAdd = row.querySelector("button");
+        if (btnAdd) {
+          btnAdd.onclick = () => {
+            const nuevo = prompt(`Ingresá el ID o usuario de Facebook de ${item.cliente}:`, "");
+            if (nuevo && nuevo.trim()) {
+              const limpio = limpiarFbId(nuevo);
+              const target = (item.origenLista === "entregas" ? state.entregas : state.retiros).find((x) => x.id === item.id);
+              if (target) target.facebookId = limpio;
+              sincronizarContactoAutomatico(item.cliente, "", limpio);
+              guardarEstado();
+              renderizarTodo();
+              renderizarAvisoFacebook();
+            }
+          };
+        }
+        box.appendChild(row);
+      });
+
+      const diaTexto = fecha === hoyISO() ? "hoy" : `el ${fecha}`;
+      const lugarTexto = lugarRaw ? ` en ${lugarRaw}` : "";
+      const listaTexto = menciones.length > 0 ? menciones.join("
+") : "(Sin personas en esta franja y lugar)";
+
+      document.getElementById("fbTextoFinal").value =
+        `Buenas chicas, las menciono a todas a quienes tengo que entregarles y retirarles los pedidos ${diaTexto} de ${textoHoraAmPm(desde)} hasta las ${textoHoraAmPm(hasta)}${lugarTexto}:
+
+${listaTexto}`;
+    }
+
+    function poblarSelectoresRepartidores() {
+      document.querySelectorAll(".select-repartidor").forEach((sel) => {
+        const prev = sel.value;
+        sel.innerHTML = "";
+        if (sel.id.startsWith("filtro") || sel.id === "fbRepartidor") sel.add(new Option("Todos", "Todos"));
+        state.config.repartidores.forEach((rep) => sel.add(new Option(rep, rep)));
+        if (prev) sel.value = prev;
+      });
+    }
+
+    function renderizarRetiros() {
+      const cont = document.getElementById("listaRetiros");
+      const fFecha = document.getElementById("filtroFechaRetiros").value;
+      const fRep = document.getElementById("filtroRepartidorRetiros").value;
+      const q = document.getElementById("buscarRetiros").value.trim().toLowerCase();
+
+      const lista = state.retiros.filter((r) => {
+        if (fFecha && r.fecha !== fFecha) return false;
+        if (fRep && fRep !== "Todos" && r.repartidor !== fRep) return false;
+        if (q && !`${r.cliente} ${r.lugar} ${r.zonaEntrega || ""} ${r.facebookId || ""} ${r.whatsapp || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      cont.innerHTML = "";
+      if (lista.length === 0) {
+        cont.innerHTML = `<div class="card text-center muted">No hay retiros cargados para este filtro.</div>`;
+        return;
+      }
+
+      lista.forEach((r) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-row-between">
+            <div>
+              <strong>${r.cliente}</strong>
+              <div class="small muted">📍 Retirar en: ${r.lugar} ${r.horario ? `• 🕒 ${r.horario}` : ""}</div>
+              ${r.zonaEntrega ? `<div class="small text-blue">🚚 Entrega a: ${r.zonaEntrega} ${r.destinatario ? `(${r.destinatario})` : ""}</div>` : ""}
+              <div class="small muted mt-4">
+                ${r.whatsapp ? `📱 ${r.whatsapp} ` : ""}
+                ${r.facebookId ? `📘 @${limpiarFbId(r.facebookId)} ` : ""}
+                • 👤 ${r.repartidor}
+              </div>
+            </div>
+            <span class="status-pill ${r.retirado ? "pill-green" : "pill-amber"}">${r.retirado ? "Retirado" : "Pendiente"}</span>
+          </div>
+          <div class="card-actions-row mt-8">
+            <button type="button" class="btn btn-green btn-sm" data-act="toggle">${r.retirado ? "↩ Pendiente" : "✓ Retirado"}</button>
+            <button type="button" class="btn btn-dark btn-sm" data-act="wa">💬 WA</button>
+            <button type="button" class="btn btn-dark btn-sm" data-act="edit">✏️</button>
+            <button type="button" class="btn btn-red-outline btn-sm" data-act="del">🗑️</button>
+          </div>
+        `;
+        card.querySelector('[data-act="toggle"]').onclick = () => {
+          r.retirado = !r.retirado;
+          registrarActividad(`Marcó ${r.retirado ? "RETIRADO" : "PENDIENTE"} retiro de ${r.cliente}`);
+          guardarEstado();
+          renderizarTodo();
+        };
+        card.querySelector('[data-act="wa"]').onclick = () => {
+          const msg = state.config.plantillas.retiro
+            .replace("{tienda}", r.cliente).replace("{lugar_retiro}", r.lugar).replace("{fecha}", r.fecha)
+            .replace("{horario}", r.horario || "").replace("{entrega_bloque}", r.zonaEntrega ? `Destino: ${r.zonaEntrega}` : "")
+            .replace("{lista_nombres}", r.destinatario || "").replace("{notas_bloque}", r.notas || "");
+          window.open(`https://wa.me/${(r.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
+        };
+        card.querySelector('[data-act="edit"]').onclick = () => abrirModalRetiro(r);
+        card.querySelector('[data-act="del"]').onclick = () => {
+          state.retiros = state.retiros.filter((x) => x.id !== r.id);
+          registrarActividad(`Eliminó retiro de ${r.cliente}`);
+          guardarEstado();
+          renderizarTodo();
+        };
+        cont.appendChild(card);
+      });
+    }
+
+    function renderizarEntregas() {
+      const cont = document.getElementById("listaEntregas");
+      const fFecha = document.getElementById("filtroFechaEntregas").value;
+      const fRep = document.getElementById("filtroRepartidorEntregas").value;
+      const q = document.getElementById("buscarEntregas").value.trim().toLowerCase();
+
+      const lista = state.entregas.filter((e) => {
+        if (fFecha && e.fecha !== fFecha) return false;
+        if (fRep && fRep !== "Todos" && e.repartidor !== fRep) return false;
+        if (q && !`${e.cliente} ${e.destino} ${e.facebookId || ""} ${e.whatsapp || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      cont.innerHTML = "";
+      if (lista.length === 0) {
+        cont.innerHTML = `<div class="card text-center muted">No hay entregas cargadas para este filtro.</div>`;
+        return;
+      }
+
+      lista.forEach((e) => {
+        const pagoTag = e.estadoPago === "efectivo" ? `<span class="tag-ef">EF ${formatearPesos(e.monto)}</span>`
+          : e.estadoPago === "transferencia" ? `<span class="tag-tr">TR ${formatearPesos(e.monto)}</span>`
+          : `<span class="tag-pend">⏳ Debe ${formatearPesos(e.monto)}</span>`;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-row-between">
+            <div>
+              <strong>${e.cliente}</strong> ${pagoTag}
+              <div class="small muted">📍 ${e.destino} ${e.horario ? `• 🕒 ${e.horario}` : ""}</div>
+              <div class="small muted mt-4">
+                ${e.whatsapp ? `📱 ${e.whatsapp} ` : ""}
+                ${e.facebookId ? `📘 @${limpiarFbId(e.facebookId)} ` : ""}
+                • 👤 ${e.repartidor}
+              </div>
+            </div>
+            <span class="status-pill ${e.entregado ? "pill-green" : "pill-blue"}">${e.entregado ? "Entregado" : "Pendiente"}</span>
+          </div>
+          <div class="card-actions-row mt-8">
+            <button type="button" class="btn btn-green btn-sm" data-act="toggle">${e.entregado ? "↩ Pendiente" : "✓ Entregado"}</button>
+            <button type="button" class="btn btn-dark btn-sm" data-act="wa">💬 WA</button>
+            <button type="button" class="btn btn-dark btn-sm" data-act="edit">✏️</button>
+            <button type="button" class="btn btn-red-outline btn-sm" data-act="del">🗑️</button>
+          </div>
+        `;
+        card.querySelector('[data-act="toggle"]').onclick = () => {
+          e.entregado = !e.entregado;
+          registrarActividad(`Marcó ${e.entregado ? "ENTREGADO" : "PENDIENTE"} de ${e.cliente}`);
+          guardarEstado();
+          renderizarTodo();
+        };
+        card.querySelector('[data-act="wa"]').onclick = () => {
+          const msg = state.config.plantillas.entrega
+            .replace(/{cliente}/g, e.cliente).replace(/{dia}/g, e.fecha === hoyISO() ? "hoy" : e.fecha)
+            .replace(/{fecha}/g, e.fecha).replace(/{destino}/g, e.destino).replace(/{horario}/g, e.horario || "")
+            .replace(/{notas}/g, e.notas || "").replace(/{paquetes}/g, e.paquetes || "1 paq")
+            .replace(/{total}/g, formatearPesos(e.monto)).replace(/{metodo}/g, e.estadoPago)
+            .replace(/{alias}/g, state.config.alias || "-").replace(/{titular}/g, state.config.titular || "-");
+          window.open(`https://wa.me/${(e.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
+        };
+        card.querySelector('[data-act="edit"]').onclick = () => abrirModalEntrega(e);
+        card.querySelector('[data-act="del"]').onclick = () => {
+          state.entregas = state.entregas.filter((x) => x.id !== e.id);
+          registrarActividad(`Eliminó entrega de ${e.cliente}`);
+          guardarEstado();
+          renderizarTodo();
+        };
+        cont.appendChild(card);
+      });
+    }
+
+    function renderizarCaja() {
+      const hoy = hoyISO();
+      const mesPref = hoy.slice(0, 7);
+      const filFecha = (f) => {
+        if (!f) return true;
+        if (periodoCajaActual === "dia") return f === hoy;
+        if (periodoCajaActual === "mes") return f.startsWith(mesPref);
+        return true;
+      };
+
+      const cobradas = state.entregas.filter((e) => (e.estadoPago === "efectivo" || e.estadoPago === "transferencia") && filFecha(e.fecha));
+      const gastos = state.gastos.filter((g) => filFecha(g.fecha));
+      const deudores = state.entregas.filter((e) => e.estadoPago === "pendiente" && (Number(e.monto) || 0) > 0);
+
+      let ingEf = 0, ingTr = 0, gasEf = 0, gasTr = 0;
+      cobradas.forEach((e) => { if (e.estadoPago === "efectivo") ingEf += Number(e.monto) || 0; else ingTr += Number(e.monto) || 0; });
+      gastos.forEach((g) => { if (g.medio === "efectivo") gasEf += Number(g.monto) || 0; else gasTr += Number(g.monto) || 0; });
+
+      const tIng = ingEf + ingTr;
+      const tGas = gasEf + gasTr;
+
+      document.getElementById("kpiIngresos").textContent = `+${formatearPesos(tIng)}`;
+      document.getElementById("kpiCobrosCount").textContent = `${cobradas.length} cobros`;
+      document.getElementById("kpiGastos").textContent = `-${formatearPesos(tGas)}`;
+      document.getElementById("kpiSalidasCount").textContent = `${gastos.length} salidas`;
+      document.getElementById("kpiBalance").textContent = formatearPesos(tIng - tGas);
+
+      document.getElementById("cajaEfectivoNeto").textContent = formatearPesos(ingEf - gasEf);
+      document.getElementById("cajaEfectivoIn").textContent = `Ingresos: +${formatearPesos(ingEf)}`;
+      document.getElementById("cajaEfectivoOut").textContent = `Gastos: -${formatearPesos(gasEf)}`;
+
+      document.getElementById("cajaTransfNeto").textContent = formatearPesos(ingTr - gasTr);
+      document.getElementById("cajaTransfIn").textContent = `Ingresos: +${formatearPesos(ingTr)}`;
+      document.getElementById("cajaTransfOut").textContent = `Gastos: -${formatearPesos(gasTr)}`;
+      document.getElementById("cajaIngresosEnvios").textContent = formatearPesos(tIng);
+
+      const tDeuda = deudores.reduce((a, b) => a + (Number(b.monto) || 0), 0);
+      document.getElementById("textoDeudoresCount").textContent = `${deudores.length} pagos pendientes en total`;
+      document.getElementById("totalPorCobrar").textContent = formatearPesos(tDeuda);
+
+      const rendBox = document.getElementById("listaRendimientoRepartidores");
+      rendBox.innerHTML = "";
+      state.config.repartidores.forEach((rep) => {
+        const cob = cobradas.filter((e) => e.repartidor === rep).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        const deu = deudores.filter((e) => e.repartidor === rep).reduce((a, b) => a + (Number(b.monto) || 0), 0);
+        const row = document.createElement("div");
+        row.className = "sub-card";
+        row.innerHTML = `<div class="card-row-between"><strong>${rep}</strong><strong class="text-green">+${formatearPesos(cob)}</strong></div>
+          <div class="card-row-between small muted mt-4"><span>Neto período: ${formatearPesos(cob)}</span><span class="text-amber">Por cobrar: ${formatearPesos(deu)}</span></div>`;
+        rendBox.appendChild(row);
+      });
+
+      const movBox = document.getElementById("listaMovimientosDetallados");
+      const qMov = document.getElementById("buscarMovimientos").value.trim().toLowerCase();
+      movBox.innerHTML = "";
+      const movs = [
+        ...cobradas.map((e) => ({ tipo: "ingreso", fecha: e.fecha, badge: e.estadoPago === "efectivo" ? "EF" : "TR", titulo: `${e.cliente} → ${e.destino}`, sub: e.repartidor, monto: Number(e.monto) || 0 })),
+        ...gastos.map((g) => ({ tipo: "gasto", fecha: g.fecha, badge: g.medio === "efectivo" ? "EF" : "TR", titulo: g.concepto, sub: g.repartidor, monto: Number(g.monto) || 0 }))
+      ].filter((m) => (filtroMovTipo === "todos" || m.tipo === filtroMovTipo) && (!qMov || `${m.titulo} ${m.sub}`.toLowerCase().includes(qMov)));
+
+      if (movs.length === 0) {
+        movBox.innerHTML = `<p class="small muted text-center">Sin movimientos registrados.</p>`;
+      } else {
+        movs.forEach((m) => {
+          const el = document.createElement("div");
+          el.className = "sub-card card-row-between";
+          el.innerHTML = `<div><span class="small muted">${m.fecha === hoy ? "Hoy" : m.fecha}</span> <span class="${m.badge === "EF" ? "tag-ef" : "tag-tr"}">${m.badge}</span><div class="mt-4"><strong>${m.titulo}</strong></div><div class="small muted">${m.sub}</div></div>
+            <div class="text-right"><strong class="${m.tipo === "ingreso" ? "text-green" : "text-red"}">${m.tipo === "ingreso" ? "+" : "-"}${formatearPesos(m.monto)}</strong><div class="small muted">${m.tipo === "ingreso" ? "Cobro" : "Salida"}</div></div>`;
+          movBox.appendChild(el);
+        });
+      }
+    }
+
+    function renderizarDeudoresModal() {
+      const box = document.getElementById("listaModalDeudores");
+      const deudores = state.entregas.filter((e) => e.estadoPago === "pendiente" && (Number(e.monto) || 0) > 0);
+      box.innerHTML = deudores.length ? "" : `<p class="small muted text-center">¡No hay pagos pendientes!</p>`;
+      deudores.forEach((d) => {
+        const card = document.createElement("div");
+        card.className = "sub-card";
+        card.innerHTML = `
+          <div class="card-row-between"><strong>${d.cliente}</strong><strong class="text-amber">${formatearPesos(d.monto)}</strong></div>
+          <div class="small muted mt-4">📅 ${d.fecha === hoyISO() ? "Hoy" : d.fecha} • Destino: ${d.destino}</div>
+          <div class="small ${d.whatsapp ? "text-blue" : "muted"} mt-4">${d.whatsapp ? `📱 WA: ${d.whatsapp}` : "Sin teléfono cargado"}</div>
+          <div class="row-gap-8 mt-8">
+            <button type="button" class="btn btn-green btn-sm flex-1" data-pay="1">✓ Marcar como Pagado</button>
+            ${d.whatsapp ? `<button type="button" class="btn btn-green btn-sm" data-claim="1">Reclamar WA</button>` : ""}
+          </div>`;
+        card.querySelector('[data-pay="1"]').onclick = () => {
+          d.estadoPago = "transferencia";
+          registrarActividad(`Marcó PAGADO entrega de ${d.cliente}`);
+          guardarEstado();
+          renderizarDeudoresModal();
+          renderizarTodo();
+        };
+        const btnClaim = card.querySelector('[data-claim="1"]');
+        if (btnClaim) {
+          btnClaim.onclick = () => {
+            const msg = state.config.plantillas.deuda.replace(/{cliente}/g, d.cliente).replace(/{total}/g, formatearPesos(d.monto)).replace(/{destino}/g, d.destino).replace(/{fecha}/g, d.fecha).replace(/{alias}/g, state.config.alias || "-").replace(/{titular}/g, state.config.titular || "-");
+            window.open(`https://wa.me/${d.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`, "_blank");
+          };
+        }
+        box.appendChild(card);
+      });
+    }
+
+    function renderizarServicios() {
+      document.getElementById("inputRecargoCambioFecha").value = state.config.recargoCambioFecha;
+      const cont = document.getElementById("listaTarifas");
+      cont.innerHTML = state.tarifas.length ? "" : `<div class="card text-center muted">Todavía no cargaste tarifas</div>`;
+      state.tarifas.forEach((t) => {
+        const card = document.createElement("div");
+        card.className = "card card-row-between";
+        card.innerHTML = `<div><strong>${t.zona}</strong><div class="small text-green">${formatearPesos(t.precio)}</div></div><button type="button" class="btn btn-red-outline btn-sm">🗑️</button>`;
+        card.querySelector("button").onclick = () => { state.tarifas = state.tarifas.filter((x) => x.id !== t.id); guardarEstado(); renderizarServicios(); };
+        cont.appendChild(card);
+      });
+    }
+
+    function renderizarSeccionMas() {
+      document.getElementById("codigoEquipoTexto").textContent = state.config.codigoEquipo;
+      const mBox = document.getElementById("listaMiembrosEquipo");
+      mBox.innerHTML = "";
+      state.miembros.forEach((m) => {
+        mBox.innerHTML += `<div class="sub-card card-row-between"><div><strong>${m.nombre} (Vos)</strong><div class="small muted">${m.email}</div></div><span class="role-badge">👑 ${m.rol}</span></div>`;
+      });
+
+      const hBox = document.getElementById("listaHistorialActividad");
+      hBox.innerHTML = "";
+      state.historial.forEach((h) => {
+        hBox.innerHTML += `<div class="sub-card card-row-between small"><span class="text-green">${h.texto}</span><span class="muted">${h.hora}</span></div>`;
+      });
+
+      const cBox = document.getElementById("listaContactosAgenda");
+      const qC = document.getElementById("buscarContactos").value.trim().toLowerCase();
+      cBox.innerHTML = "";
+      state.contactos.filter((c) => !qC || `${c.nombre} ${c.whatsapp} ${c.facebookId || ""}`.toLowerCase().includes(qC)).forEach((c) => {
+        const el = document.createElement("div");
+        el.className = "sub-card card-row-between";
+        el.innerHTML = `<div><strong>${c.nombre}</strong><div class="small text-blue">${c.whatsapp || "Sin WA"} ${c.facebookId ? `• 📘 @${limpiarFbId(c.facebookId)}` : ""}</div></div>
+          <div class="row-gap-6">${c.whatsapp ? `<a class="btn btn-green btn-sm" href="https://wa.me/${c.whatsapp.replace(/\D/g, "")}" target="_blank">WA</a>` : ""}<button type="button" class="btn btn-dark btn-sm" data-edit="1">✏️</button><button type="button" class="btn btn-red-outline btn-sm" data-del="1">🗑️</button></div>`;
+        el.querySelector('[data-edit="1"]').onclick = () => {
+          document.getElementById("contactoEditId").value = c.id;
+          document.getElementById("contactoNombre").value = c.nombre;
+          document.getElementById("contactoWhatsapp").value = c.whatsapp || "";
+          document.getElementById("contactoFacebookId").value = c.facebookId || "";
+          document.getElementById("modalContacto").classList.remove("hidden");
+        };
+        el.querySelector('[data-del="1"]').onclick = () => { state.contactos = state.contactos.filter((x) => x.id !== c.id); guardarEstado(); renderizarSeccionMas(); };
+        cBox.appendChild(el);
+      });
+
+      const rBox = document.getElementById("listaRepartidoresConfig");
+      rBox.innerHTML = "";
+      state.config.repartidores.forEach((rep, idx) => {
+        const el = document.createElement("div");
+        el.className = "sub-card card-row-between";
+        el.innerHTML = `<span>🟢 <strong>${rep}</strong></span><button type="button" class="btn btn-red-outline btn-sm">Quitar</button>`;
+        el.querySelector("button").onclick = () => { if (state.config.repartidores.length > 1) { state.config.repartidores.splice(idx, 1); guardarEstado(); renderizarTodo(); } };
+        rBox.appendChild(el);
+      });
+
+      document.getElementById("tplWhatsappEntrega").value = state.config.plantillas.entrega;
+      document.getElementById("tplWhatsappDeuda").value = state.config.plantillas.deuda;
+      document.getElementById("tplWhatsappRetiro").value = state.config.plantillas.retiro;
+      document.getElementById("cfgAlias").value = state.config.alias;
+      document.getElementById("cfgTitular").value = state.config.titular;
+      document.getElementById("cfgNotaEncuentro").value = state.config.notaEncuentro;
+      document.getElementById("cfgFirebaseUrl").value = state.config.firebaseUrl;
+    }
+
+    function renderizarTodo() {
+      document.body.setAttribute("data-theme", state.config.theme || "dark");
+      poblarSelectoresRepartidores();
+      actualizarDatalistClientes();
+      renderizarRetiros();
+      renderizarEntregas();
+      renderizarCaja();
+      renderizarServicios();
+      renderizarSeccionMas();
+    }
+
+    function abrirModalRetiro(item = null) {
+      document.getElementById("formRetiro").reset();
+      document.getElementById("retiroEditId").value = item ? item.id : "";
+      document.getElementById("tituloModalRetiro").textContent = item ? "✏️ Editar Retiro" : "📦 Agendar Retiro";
+      document.getElementById("retiroFecha").value = item ? item.fecha : hoyISO();
+      if (item) {
+        document.getElementById("retiroCliente").value = item.cliente;
+        document.getElementById("retiroWhatsapp").value = item.whatsapp || "";
+        document.getElementById("retiroFacebookId").value = item.facebookId || "";
+        document.getElementById("retiroLugar").value = item.lugar;
+        document.getElementById("retiroZonaEntrega").value = item.zonaEntrega || "";
+        document.getElementById("retiroDestinatario").value = item.destinatario || "";
+        document.getElementById("retiroHorario").value = item.horario || "";
+        document.getElementById("retiroRepartidor").value = item.repartidor;
+        document.getElementById("retiroPaquetes").value = item.paquetes || "";
+        document.getElementById("retiroNotas").value = item.notas || "";
+      }
+      document.getElementById("modalRetiro").classList.remove("hidden");
+    }
+
+    function abrirModalEntrega(item = null) {
+      document.getElementById("formEntrega").reset();
+      document.getElementById("entregaEditId").value = item ? item.id : "";
+      document.getElementById("tituloModalEntrega").textContent = item ? "✏️ Editar Entrega" : "🚚 Agendar Entrega";
+      document.getElementById("entregaFecha").value = item ? item.fecha : hoyISO();
+      if (item) {
+        document.getElementById("entregaCliente").value = item.cliente;
+        document.getElementById("entregaWhatsapp").value = item.whatsapp || "";
+        document.getElementById("entregaFacebookId").value = item.facebookId || "";
+        document.getElementById("entregaDestino").value = item.destino;
+        document.getElementById("entregaHorario").value = item.horario || "";
+        document.getElementById("entregaMonto").value = item.monto ?? 2500;
+        document.getElementById("entregaEstadoPago").value = item.estadoPago || "pendiente";
+        document.getElementById("entregaRepartidor").value = item.repartidor;
+        document.getElementById("entregaPaquetes").value = item.paquetes || "";
+        document.getElementById("entregaNotas").value = item.notas || "";
+      }
+      document.getElementById("modalEntrega").classList.remove("hidden");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("btnInstalarPwaDirecto").classList.remove("hidden");
+    });
+
+    (function arrancar() {
+      const activo = inicializarSesionSinParpadeo();
+      const ultimaTab = localStorage.getItem(ACTIVE_TAB_KEY) || "entregas";
+      cambiarPestana(ultimaTab, false);
+      document.getElementById("fbFecha").value = hoyISO();
+      poblarSelectoresHoraFb();
+      sugerirFranjaHorariaActual();
+      renderizarTodo();
+
+      const savedScroll = Number(sessionStorage.getItem(SCROLL_POS_KEY) || 0);
+      if (activo && savedScroll > 0) {
+        requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+      }
+
+      document.querySelectorAll(".bottom-nav .nav-item").forEach((btn) => {
+        btn.onclick = () => { cambiarPestana(btn.dataset.tab, true); window.scrollTo(0, 0); };
+      });
+      document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+        btn.onclick = () => document.getElementById(btn.dataset.closeModal).classList.add("hidden");
+      });
+
+      document.getElementById("formLogin").onsubmit = (e) => {
+        e.preventDefault();
+        localStorage.removeItem("entregaok_logged_out");
+        guardarSesion({
+          nombre: document.getElementById("loginNombre").value.trim(),
+          email: document.getElementById("loginEmail").value.trim(),
+          rol: document.getElementById("loginRol").value,
+          codigoEquipo: document.getElementById("loginCodigoEquipo").value.trim() || state.config.codigoEquipo
+        });
+        inicializarSesionSinParpadeo();
+      };
+      document.getElementById("btnCerrarSesion").onclick = () => {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.setItem("entregaok_logged_out", "1");
+        inicializarSesionSinParpadeo();
+      };
+      document.getElementById("btnCambiarPin").onclick = () => {
+        const p = prompt("PIN de 4 dígitos (vacío para quitar):", state.config.pin || "");
+        if (p !== null) { state.config.pin = p.trim().slice(0, 4); guardarEstado(); }
+      };
+      const bloq = () => {
+        if (!state.config.pin) return alert("Primero configurá un PIN en Más → Cambiar PIN.");
+        state.config.pinBloqueado = true; guardarEstado(); inicializarSesionSinParpadeo();
+      };
+      document.getElementById("btnBloquearPinTop").onclick = bloq;
+      document.getElementById("btnBloquearPinMas").onclick = bloq;
+      document.getElementById("formDesbloquearPin").onsubmit = (e) => {
+        e.preventDefault();
+        if (document.getElementById("inputPinDesbloqueo").value.trim() === state.config.pin) {
+          state.config.pinBloqueado = false; guardarEstado(); document.getElementById("inputPinDesbloqueo").value = ""; inicializarSesionSinParpadeo();
+        } else alert("PIN incorrecto.");
+      };
+
+      document.getElementById("btnTemasTop").onclick = () => { cambiarPestana("mas", true); document.getElementById("cardTemas").scrollIntoView({ behavior: "smooth" }); };
+      document.getElementById("btnAbrirEquipo").onclick = () => { cambiarPestana("mas", true); window.scrollTo(0, 0); };
+      document.getElementById("btnAbrirAvisoFb").onclick = () => {
+        document.getElementById("fbFecha").value = hoyISO();
+        document.getElementById("fbLugar").value = "";
+        sugerirFranjaHorariaActual();
+        actualizarChipsLugaresFb(hoyISO());
+        renderizarAvisoFacebook();
+        document.getElementById("modalAvisoFb").classList.remove("hidden");
+      };
+
+      document.getElementById("btnInstalarPwaDirecto").onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      };
+
+      document.getElementById("btnNuevoRetiro").onclick = () => abrirModalRetiro();
+      document.getElementById("retiroCliente").onchange = (e) => autocompletarDesdeAgenda(e.target.value, "retiroWhatsapp", "retiroFacebookId");
+      document.getElementById("formRetiro").onsubmit = (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("retiroEditId").value;
+        const data = {
+          id: editId || "ret-" + Date.now(),
+          cliente: document.getElementById("retiroCliente").value.trim(),
+          whatsapp: document.getElementById("retiroWhatsapp").value.trim(),
+          facebookId: limpiarFbId(document.getElementById("retiroFacebookId").value),
+          lugar: document.getElementById("retiroLugar").value.trim(),
+          zonaEntrega: document.getElementById("retiroZonaEntrega").value.trim(),
+          destinatario: document.getElementById("retiroDestinatario").value.trim(),
+          fecha: document.getElementById("retiroFecha").value,
+          horario: document.getElementById("retiroHorario").value.trim(),
+          repartidor: document.getElementById("retiroRepartidor").value,
+          paquetes: document.getElementById("retiroPaquetes").value.trim(),
+          notas: document.getElementById("retiroNotas").value.trim(),
+          retirado: false
+        };
+        if (editId) {
+          const i = state.retiros.findIndex((x) => x.id === editId);
+          if (i >= 0) { data.retirado = state.retiros[i].retirado; state.retiros[i] = data; }
+          registrarActividad(`Editó retiro de ${data.cliente}`);
+        } else {
+          state.retiros.unshift(data);
+          registrarActividad(`Anotó retiro de ${data.cliente}`);
+        }
+        sincronizarContactoAutomatico(data.cliente, data.whatsapp, data.facebookId);
+        guardarEstado();
+        document.getElementById("modalRetiro").classList.add("hidden");
+        renderizarTodo();
+      };
+
+      document.getElementById("btnNuevaEntrega").onclick = () => abrirModalEntrega();
+      document.getElementById("entregaCliente").onchange = (e) => autocompletarDesdeAgenda(e.target.value, "entregaWhatsapp", "entregaFacebookId");
+      document.getElementById("formEntrega").onsubmit = (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("entregaEditId").value;
+        const data = {
+          id: editId || "ent-" + Date.now(),
+          cliente: document.getElementById("entregaCliente").value.trim(),
+          whatsapp: document.getElementById("entregaWhatsapp").value.trim(),
+          facebookId: limpiarFbId(document.getElementById("entregaFacebookId").value),
+          destino: document.getElementById("entregaDestino").value.trim(),
+          fecha: document.getElementById("entregaFecha").value,
+          horario: document.getElementById("entregaHorario").value.trim(),
+          monto: Number(document.getElementById("entregaMonto").value) || 0,
+          estadoPago: document.getElementById("entregaEstadoPago").value,
+          repartidor: document.getElementById("entregaRepartidor").value,
+          paquetes: document.getElementById("entregaPaquetes").value.trim(),
+          notas: document.getElementById("entregaNotas").value.trim(),
+          entregado: false
+        };
+        if (editId) {
+          const i = state.entregas.findIndex((x) => x.id === editId);
+          if (i >= 0) { data.entregado = state.entregas[i].entregado; state.entregas[i] = data; }
+          registrarActividad(`Editó entrega de ${data.cliente}`);
+        } else {
+          state.entregas.unshift(data);
+          registrarActividad(`Anotó entrega para ${data.cliente}`);
+        }
+        sincronizarContactoAutomatico(data.cliente, data.whatsapp, data.facebookId);
+        guardarEstado();
+        document.getElementById("modalEntrega").classList.add("hidden");
+        renderizarTodo();
+      };
+
+      ["filtroFechaRetiros", "filtroRepartidorRetiros", "buscarRetiros"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderizarRetiros);
+        document.getElementById(id).addEventListener("change", renderizarRetiros);
+      });
+      ["filtroFechaEntregas", "filtroRepartidorEntregas", "buscarEntregas"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderizarEntregas);
+        document.getElementById(id).addEventListener("change", renderizarEntregas);
+      });
+
+      ["fbFecha", "fbRepartidor", "fbLugar", "fbHoraDesde", "fbHoraHasta", "fbFiltrarHorario", "fbFiltrarLugarExacto", "fbSoloPendientes"].forEach((id) => {
+        const fn = () => {
+          if (id === "fbFecha") actualizarChipsLugaresFb(document.getElementById("fbFecha").value);
+          renderizarAvisoFacebook();
+        };
+        document.getElementById(id).addEventListener("input", fn);
+        document.getElementById(id).addEventListener("change", fn);
+      });
+      document.getElementById("btnLimpiarLugarFb").onclick = () => { document.getElementById("fbLugar").value = ""; renderizarAvisoFacebook(); };
+      document.getElementById("btnRefrescarHoraFb").onclick = () => { sugerirFranjaHorariaActual(); renderizarAvisoFacebook(); };
+      document.getElementById("btnCopiarAvisoFb").onclick = () => {
+        const txt = document.getElementById("fbTextoFinal").value;
+        navigator.clipboard?.writeText(txt);
+        alert("¡Publicación copiada para pegar en Facebook!");
+      };
+
+      document.querySelectorAll("#cajaPeriodoTabs button").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("#cajaPeriodoTabs button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          periodoCajaActual = btn.dataset.periodo;
+          renderizarCaja();
+        };
+      });
+      document.querySelectorAll("#filtroTipoMovimiento button").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("#filtroTipoMovimiento button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          filtroMovTipo = btn.dataset.tipo;
+          renderizarCaja();
+        };
+      });
+      document.getElementById("buscarMovimientos").oninput = renderizarCaja;
+      document.getElementById("btnVerDeudores").onclick = () => { renderizarDeudoresModal(); document.getElementById("modalDeudores").classList.remove("hidden"); };
+      document.getElementById("btnAbrirGasto").onclick = () => { document.getElementById("formGasto").reset(); document.getElementById("gastoFecha").value = hoyISO(); document.getElementById("modalGasto").classList.remove("hidden"); };
+      document.getElementById("formGasto").onsubmit = (e) => {
+        e.preventDefault();
+        const g = {
+          id: "g-" + Date.now(),
+          concepto: document.getElementById("gastoConcepto").value.trim(),
+          monto: Number(document.getElementById("gastoMonto").value) || 0,
+          medio: document.getElementById("gastoMedio").value,
+          fecha: document.getElementById("gastoFecha").value,
+          repartidor: document.getElementById("gastoRepartidor").value
+        };
+        state.gastos.unshift(g);
+        registrarActividad(`Anotó gasto: ${g.concepto} (-${formatearPesos(g.monto)})`);
+        guardarEstado();
+        document.getElementById("modalGasto").classList.add("hidden");
+        renderizarTodo();
+      };
+
+      document.getElementById("btnGuardarRecargo").onclick = () => { state.config.recargoCambioFecha = Number(document.getElementById("inputRecargoCambioFecha").value) || 0; guardarEstado(); alert("Recargo guardado."); };
+      document.getElementById("btnAbrirNuevaTarifa").onclick = () => { document.getElementById("formTarifa").reset(); document.getElementById("modalTarifa").classList.remove("hidden"); };
+      document.getElementById("formTarifa").onsubmit = (e) => {
+        e.preventDefault();
+        state.tarifas.push({ id: "t-" + Date.now(), zona: document.getElementById("tarifaZona").value.trim(), precio: Number(document.getElementById("tarifaPrecio").value) || 0 });
+        guardarEstado(); document.getElementById("modalTarifa").classList.add("hidden"); renderizarServicios();
+      };
+
+      document.querySelectorAll("#selectorTemas .swatch").forEach((sw) => {
+        sw.onclick = () => {
+          document.querySelectorAll("#selectorTemas .swatch").forEach((x) => x.classList.remove("active"));
+          sw.classList.add("active");
+          state.config.theme = sw.dataset.theme;
+          document.body.setAttribute("data-theme", state.config.theme);
+          guardarEstado();
+        };
+      });
+
+      document.getElementById("btnNuevoContacto").onclick = () => { document.getElementById("formContacto").reset(); document.getElementById("contactoEditId").value = ""; document.getElementById("modalContacto").classList.remove("hidden"); };
+      document.getElementById("formContacto").onsubmit = (e) => {
+        e.preventDefault();
+        const editId = document.getElementById("contactoEditId").value;
+        const nombre = document.getElementById("contactoNombre").value.trim();
+        const whatsapp = document.getElementById("contactoWhatsapp").value.trim();
+        const facebookId = limpiarFbId(document.getElementById("contactoFacebookId").value);
+        if (editId) {
+          const c = state.contactos.find((x) => x.id === editId);
+          if (c) { c.nombre = nombre; c.whatsapp = whatsapp; c.facebookId = facebookId; }
+        } else sincronizarContactoAutomatico(nombre, whatsapp, facebookId);
+        guardarEstado(); document.getElementById("modalContacto").classList.add("hidden"); renderizarTodo();
+      };
+      document.getElementById("buscarContactos").oninput = renderizarSeccionMas;
+      document.getElementById("btnAgregarRepartidor").onclick = () => {
+        const n = prompt("Nombre del nuevo repartidor:");
+        if (n && n.trim()) { state.config.repartidores.push(n.trim()); guardarEstado(); renderizarTodo(); }
+      };
+      document.querySelectorAll("[data-reset-tpl]").forEach((btn) => {
+        btn.onclick = () => { state.config.plantillas[btn.dataset.resetTpl] = PLANTILLAS_DEFAULT[btn.dataset.resetTpl]; guardarEstado(); renderizarSeccionMas(); };
+      });
+      document.getElementById("btnGuardarPlantillas").onclick = () => {
+        state.config.plantillas.entrega = document.getElementById("tplWhatsappEntrega").value;
+        state.config.plantillas.deuda = document.getElementById("tplWhatsappDeuda").value;
+        state.config.plantillas.retiro = document.getElementById("tplWhatsappRetiro").value;
+        state.config.alias = document.getElementById("cfgAlias").value.trim();
+        state.config.titular = document.getElementById("cfgTitular").value.trim();
+        state.config.notaEncuentro = document.getElementById("cfgNotaEncuentro").value.trim();
+        guardarEstado(); alert("¡Todos los textos y datos quedaron guardados!");
+      };
+      document.getElementById("btnGenerarCodigoEquipo").onclick = () => { state.config.codigoEquipo = "EQ-" + Math.floor(1000 + Math.random() * 9000); guardarEstado(); renderizarSeccionMas(); };
+      document.getElementById("btnCopiarCodigoEquipo").onclick = () => { navigator.clipboard?.writeText(state.config.codigoEquipo); alert("Código copiado: " + state.config.codigoEquipo); };
+      document.getElementById("btnGuardarFirebase").onclick = () => { state.config.firebaseUrl = document.getElementById("cfgFirebaseUrl").value.trim(); guardarEstado(); alert("URL de Firebase guardada."); };
+      document.getElementById("btnSincronizarAhora").onclick = () => { guardarEstado(); alert("Datos sincronizados y guardados localmente."); };
+      document.getElementById("btnCopiarReporteDia").onclick = () => {
+        const hoy = hoyISO();
+        navigator.clipboard?.writeText(`📊 Reporte EntregaOk (${hoy})
+• Entregas hoy: ${state.entregas.filter((e) => e.fecha === hoy).length}
+• Retiros hoy: ${state.retiros.filter((r) => r.fecha === hoy).length}`);
+        alert("Reporte del día copiado.");
+      };
+      document.getElementById("btnDescargarBackup").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `EntregaOk-v18-respaldo-${hoyISO()}.json`; a.click();
+        URL.revokeObjectURL(url);
+      };
+      document.getElementById("inputRestaurarBackup").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { state = { ...ESTADO_INICIAL, ...JSON.parse(reader.result) }; guardarEstado(); renderizarTodo(); alert("Respaldo restaurado."); }
+          catch (err) { alert("JSON no válido."); }
+        };
+        reader.readAsText(file);
+      };
+    })();
   </script>
 </body>
 </html>
